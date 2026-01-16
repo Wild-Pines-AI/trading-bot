@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Environment
+.env
+
+# OS files
+nul
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# ML models (large files)
+ml/models/*.joblib
+ml/models/*.pkl
+
+# Temp files
+*.tmp

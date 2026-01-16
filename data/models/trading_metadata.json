@@ -1,0 +1,48 @@
+{
+  "name": "gradient_boosting",
+  "accuracy": 0.640495867768595,
+  "features": [
+    "closeVsSma20",
+    "closeVsSma50",
+    "rsi14",
+    "macd",
+    "macdSignal",
+    "macdHistogram",
+    "bbPosition",
+    "atrPercent",
+    "volumeRatio",
+    "momentum5",
+    "momentum10",
+    "bodySize",
+    "upperWick",
+    "lowerWick",
+    "isGreen"
+  ],
+  "training_samples": 964,
+  "test_samples": 242,
+  "class_distribution": {
+    "buy": 168,
+    "hold": 652,
+    "sell": 144
+  },
+  "feature_importance": {
+    "closeVsSma20": 0.060079076284866396,
+    "closeVsSma50": 0.07969489526250245,
+    "rsi14": 0.06615927441001891,
+    "macd": 0.07367302340541952,
+    "macdSignal": 0.08859839872669995,
+    "macdHistogram": 0.09719604430907333,
+    "bbPosition": 0.05245946355894165,
+    "atrPercent": 0.1730789414210124,
+    "volumeRatio": 0.06206720016327264,
+    "momentum5": 0.0450492761477366,
+    "momentum10": 0.06666051711005537,
+    "bodySize": 0.04908108893387363,
+    "upperWick": 0.04469702329355841,
+    "lowerWick": 0.03784226207694605,
+    "isGreen": 0.003663514896022664
+  },
+  "trained_at": "2026-01-16T01:35:53.580914",
+  "lookahead_bars": 5,
+  "threshold": 0.02
+}

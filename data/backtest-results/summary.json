@@ -1,0 +1,124 @@
+{
+  "runDate": "2026-01-16T06:10:39.149Z",
+  "config": {
+    "initialCapital": 100000,
+    "positionSize": 0.1,
+    "maxPositions": 1,
+    "takeProfitPct": 0.2,
+    "stopLossPct": 0.5,
+    "commission": 0,
+    "slippage": 0.001
+  },
+  "results": [
+    {
+      "strategy": "Current Momentum",
+      "timeframe": "Daily",
+      "totalReturn": "6.17%",
+      "winRate": "100.0%",
+      "sharpeRatio": "0.79",
+      "maxDrawdown": "2.49%",
+      "totalTrades": 4,
+      "profitFactor": "N/A",
+      "netProfit": 6161.135005000004
+    },
+    {
+      "strategy": "Conservative Momentum",
+      "timeframe": "Daily",
+      "totalReturn": "2.87%",
+      "winRate": "0.0%",
+      "sharpeRatio": "0.14",
+      "maxDrawdown": "5.53%",
+      "totalTrades": 2,
+      "profitFactor": "0.00",
+      "netProfit": -6913.636830000001
+    },
+    {
+      "strategy": "RSI Mean Reversion",
+      "timeframe": "Daily",
+      "totalReturn": "3.22%",
+      "winRate": "0.0%",
+      "sharpeRatio": "0.16",
+      "maxDrawdown": "5.65%",
+      "totalTrades": 2,
+      "profitFactor": "0.00",
+      "netProfit": -6647.589360000002
+    },
+    {
+      "strategy": "Bollinger Bounce",
+      "timeframe": "Daily",
+      "totalReturn": "6.74%",
+      "winRate": "60.0%",
+      "sharpeRatio": "0.28",
+      "maxDrawdown": "6.61%",
+      "totalTrades": 5,
+      "profitFactor": "1.14",
+      "netProfit": 733.3172599999998
+    },
+    {
+      "strategy": "Multi-Signal",
+      "timeframe": "Daily",
+      "totalReturn": "1.95%",
+      "winRate": "66.7%",
+      "sharpeRatio": "0.26",
+      "maxDrawdown": "3.39%",
+      "totalTrades": 3,
+      "profitFactor": "1.93",
+      "netProfit": 1966.8810400000002
+    },
+    {
+      "strategy": "Current Momentum",
+      "timeframe": "Intraday",
+      "totalReturn": "0.15%",
+      "winRate": "0.0%",
+      "sharpeRatio": "0.06",
+      "maxDrawdown": "0.31%",
+      "totalTrades": 2,
+      "profitFactor": "0.00",
+      "netProfit": -227.88842999999906
+    },
+    {
+      "strategy": "Conservative Momentum",
+      "timeframe": "Intraday",
+      "totalReturn": "0.00%",
+      "winRate": "0%",
+      "sharpeRatio": "0.00",
+      "maxDrawdown": "0.00%",
+      "totalTrades": 0,
+      "profitFactor": "N/A",
+      "netProfit": 0
+    },
+    {
+      "strategy": "RSI Mean Reversion",
+      "timeframe": "Intraday",
+      "totalReturn": "0.18%",
+      "winRate": "100.0%",
+      "sharpeRatio": "0.13",
+      "maxDrawdown": "0.16%",
+      "totalTrades": 1,
+      "profitFactor": "N/A",
+      "netProfit": 169.60251000000244
+    },
+    {
+      "strategy": "Bollinger Bounce",
+      "timeframe": "Intraday",
+      "totalReturn": "0.17%",
+      "winRate": "100.0%",
+      "sharpeRatio": "0.13",
+      "maxDrawdown": "0.16%",
+      "totalTrades": 1,
+      "profitFactor": "N/A",
+      "netProfit": 163.08600000000297
+    },
+    {
+      "strategy": "Multi-Signal",
+      "timeframe": "Intraday",
+      "totalReturn": "0.24%",
+      "winRate": "100.0%",
+      "sharpeRatio": "0.17",
+      "maxDrawdown": "0.16%",
+      "totalTrades": 1,
+      "profitFactor": "N/A",
+      "netProfit": 228.1109600000018
+    }
+  ]
+}

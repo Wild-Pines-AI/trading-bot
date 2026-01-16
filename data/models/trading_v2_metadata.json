@@ -1,0 +1,28 @@
+{
+  "version": 2,
+  "type": "probability_based",
+  "accuracy": 0.5003190810465858,
+  "oob_score": 0.5181992337164751,
+  "features": [
+    "closeVsSma20",
+    "closeVsSma50",
+    "rsi14",
+    "macd",
+    "macdSignal",
+    "macdHistogram",
+    "bbPosition",
+    "atrPercent",
+    "volumeRatio",
+    "momentum5",
+    "momentum10",
+    "bodySize",
+    "upperWick",
+    "lowerWick",
+    "isGreen",
+    "hour"
+  ],
+  "best_threshold": 0.55,
+  "training_samples": 6264,
+  "test_samples": 1567,
+  "trained_at": "2026-01-16T01:37:18.025421"
+}

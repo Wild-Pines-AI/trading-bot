@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "type": "daily",
+  "accuracy": 0.46445497630331756,
+  "features": [
+    "closeVsSma20",
+    "closeVsSma50",
+    "rsi14",
+    "macd",
+    "macdSignal",
+    "macdHistogram",
+    "bbPosition",
+    "atrPercent",
+    "volumeRatio",
+    "momentum5",
+    "momentum10",
+    "bodySize",
+    "upperWick",
+    "lowerWick",
+    "isGreen"
+  ],
+  "trained_at": "2026-01-16T01:37:19.142833"
+}
