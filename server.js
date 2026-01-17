@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const http = require('http');
+const fs = require('fs');
 const { Server } = require('socket.io');
 const path = require('path');
 const Alpaca = require('@alpacahq/alpaca-trade-api');
@@ -80,6 +81,32 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 const PORT = 3000;
+
+// Virtual starting balance - tracks P/L from this starting point
+const VIRTUAL_STARTING_BALANCE = process.env.VIRTUAL_STARTING_BALANCE ? parseFloat(process.env.VIRTUAL_STARTING_BALANCE) : null;
+if (VIRTUAL_STARTING_BALANCE) {
+    console.log(`💰 Virtual Starting Balance: $${VIRTUAL_STARTING_BALANCE.toFixed(2)}`);
+}
+
+// Get cumulative P/L from trade journal
+function getCumulativePnL() {
+    try {
+        const journalPath = path.join(__dirname, 'data', 'analytics', 'trade_journal.json');
+        if (fs.existsSync(journalPath)) {
+            const trades = JSON.parse(fs.readFileSync(journalPath, 'utf8'));
+            return trades.reduce((sum, t) => sum + (t.pnl || 0), 0);
+        }
+    } catch (e) {
+        console.log('Could not read trade journal for P/L:', e.message);
+    }
+    return 0;
+}
+
+// Get current virtual balance
+function getVirtualBalance() {
+    if (!VIRTUAL_STARTING_BALANCE) return null;
+    return VIRTUAL_STARTING_BALANCE + getCumulativePnL();
+}
 
 // Alpaca setup
 const alpaca = new Alpaca({
@@ -206,7 +233,18 @@ async function sendAlert(title, message) {
 
 async function getAccount() {
     try {
-        return await alpaca.getAccount();
+        const account = await alpaca.getAccount();
+
+        // Apply virtual balance if configured (tracks P/L from starting balance)
+        const virtualBalance = getVirtualBalance();
+        if (virtualBalance !== null && account) {
+            account.cash = virtualBalance.toString();
+            account.equity = virtualBalance.toString();
+            account.buying_power = (virtualBalance * 2).toString();
+            account.portfolio_value = virtualBalance.toString();
+        }
+
+        return account;
     } catch (error) {
         console.error('Error getting account:', error.message);
         return null;
