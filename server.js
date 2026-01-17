@@ -76,6 +76,18 @@ try {
     console.log('Risk Manager not available:', e.message);
 }
 
+// Strategy Manager for multi-strategy comparison
+let strategyManager = null;
+try {
+    const { getStrategyManager } = require('./lib/strategy-manager');
+    strategyManager = getStrategyManager({ defaultBalance: 500 });
+    // Create default strategies if none exist
+    strategyManager.createDefaultStrategies();
+    console.log('Strategy Manager loaded successfully');
+} catch (e) {
+    console.log('Strategy Manager not available:', e.message);
+}
+
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
@@ -942,6 +954,146 @@ async function runOptionsTradingCycle() {
 
     // Emit updated data
     await emitDashboardData();
+
+    // Run strategy simulations
+    await runStrategySimulations();
+}
+
+// === STRATEGY SIMULATION ENGINE ===
+
+async function runStrategySimulations() {
+    if (!strategyManager) return;
+
+    const activeStrategies = strategyManager.getActiveStrategies();
+    if (activeStrategies.length === 0) return;
+
+    const market = await isMarketOpen();
+    if (!market.isOpen) return;
+
+    const window = isInTradingWindow();
+    if (!window.inWindow) {
+        // Still check exits for open positions
+        await checkStrategyExits();
+        return;
+    }
+
+    console.log(`\n🎯 Running ${activeStrategies.length} strategy simulations...`);
+
+    for (const strategy of activeStrategies) {
+        try {
+            await runSingleStrategy(strategy);
+        } catch (e) {
+            console.error(`Strategy ${strategy.name} error:`, e.message);
+        }
+    }
+
+    // Emit updated strategies data
+    io.emit('strategies', strategyManager.getDashboardData());
+}
+
+async function runSingleStrategy(strategy) {
+    // Check if strategy has buying power
+    if (strategy.currentBalance < strategy.settings.tradingAmount) {
+        return; // Not enough balance
+    }
+
+    // Check if strategy already has max positions
+    if (strategy.positions.length >= strategy.settings.maxPositions) {
+        return;
+    }
+
+    // Analyze each symbol in strategy's watchlist
+    for (const underlying of strategy.settings.symbols) {
+        const analysis = await analyzeOptionsSignal(underlying);
+
+        // Check if signal matches strategy's option type preference
+        let shouldTrade = false;
+        let optionType = null;
+
+        if (analysis.signal === 'BUY_CALL') {
+            if (strategy.settings.optionType === 'call' || strategy.settings.optionType === 'both') {
+                shouldTrade = true;
+                optionType = 'call';
+            }
+        } else if (analysis.signal === 'BUY_PUT') {
+            if (strategy.settings.optionType === 'put' || strategy.settings.optionType === 'both') {
+                shouldTrade = true;
+                optionType = 'put';
+            }
+        }
+
+        if (!shouldTrade) continue;
+
+        // Get available options
+        const options = await get0DTEOptions(underlying);
+        if (options.length === 0) continue;
+
+        // Find suitable option
+        const targetType = optionType === 'call' ? 'call' : 'put';
+        const typeOptions = options.filter(o => o.type === targetType);
+        if (typeOptions.length === 0) continue;
+
+        // Get quote for best option
+        let targetOption = null;
+        let quote = null;
+
+        for (const opt of typeOptions.slice(0, 5)) {
+            quote = await getOptionQuote(opt.symbol);
+            if (quote && quote.ask && quote.bid >= 0.05) {
+                const spread = (quote.ask - quote.bid) / quote.ask;
+                if (spread <= 0.50 && quote.ask * 100 <= strategy.settings.tradingAmount) {
+                    targetOption = opt;
+                    break;
+                }
+            }
+        }
+
+        if (!targetOption || !quote) continue;
+
+        // Calculate position size for this strategy
+        const contractCost = quote.ask * 100;
+        const qty = Math.min(2, Math.floor(strategy.settings.tradingAmount / contractCost));
+        if (qty < 1) continue;
+
+        // Open virtual position
+        strategyManager.openPosition(strategy.id, {
+            symbol: targetOption.symbol,
+            underlying: underlying,
+            type: optionType,
+            strike: parseFloat(targetOption.strike_price),
+            qty: qty,
+            entryPrice: quote.ask
+        });
+
+        console.log(`📊 [${strategy.name}] Virtual BUY: ${qty}x ${targetOption.symbol} @ $${quote.ask}`);
+
+        // Only one trade per strategy per cycle
+        break;
+    }
+}
+
+async function checkStrategyExits() {
+    if (!strategyManager) return;
+
+    const strategies = strategyManager.getAllStrategies();
+
+    for (const strategy of strategies) {
+        for (const pos of strategy.positions) {
+            try {
+                const quote = await getOptionQuote(pos.symbol);
+                if (!quote) continue;
+
+                const currentPrice = quote.bid || quote.mid;
+                const exitCheck = strategyManager.checkExits(strategy.id, pos.symbol, currentPrice);
+
+                if (exitCheck && exitCheck.action === 'close') {
+                    strategyManager.closePosition(strategy.id, pos.id, exitCheck.price, exitCheck.reason);
+                }
+            } catch (e) {
+                console.error(`Error checking exit for ${pos.symbol}:`, e.message);
+            }
+        }
+    }
 }
 
 // === LEGACY STOCK TRADING (keep for backwards compatibility) ===
@@ -1047,7 +1199,8 @@ async function emitDashboardData() {
         riskManager: riskData,
         claudeAnalysis: latestClaudeAnalysis,
         claudeStatus: claudeAnalyst ? claudeAnalyst.getStatus() : null,
-        analytics: analyticsEngine ? analyticsEngine.getDashboardData() : null
+        analytics: analyticsEngine ? analyticsEngine.getDashboardData() : null,
+        strategies: strategyManager ? strategyManager.getDashboardData() : null
     });
 }
 
@@ -1079,6 +1232,82 @@ app.post('/api/config', (req, res) => {
     CONFIG = { ...CONFIG, ...req.body };
     io.emit('config', CONFIG);
     res.json({ success: true, config: CONFIG });
+});
+
+// === SETTINGS API ===
+
+app.get('/api/settings', (req, res) => {
+    res.json({
+        watchlist: CONFIG.optionsSymbols,
+        tradingAmount: CONFIG.tradingAmount,
+        takeProfitPercent: CONFIG.takeProfitPercent,
+        stopLossPercent: CONFIG.stopLossPercent,
+        isRunning: CONFIG.isRunning
+    });
+});
+
+app.post('/api/settings/watchlist', (req, res) => {
+    const { symbols } = req.body;
+    if (Array.isArray(symbols)) {
+        CONFIG.optionsSymbols = symbols.filter(s => s && typeof s === 'string').map(s => s.toUpperCase());
+        io.emit('config', CONFIG);
+        console.log(`📋 Watchlist updated: ${CONFIG.optionsSymbols.join(', ')}`);
+        res.json({ success: true, watchlist: CONFIG.optionsSymbols });
+    } else {
+        res.status(400).json({ error: 'symbols must be an array' });
+    }
+});
+
+app.post('/api/settings/watchlist/add', (req, res) => {
+    const { symbol } = req.body;
+    if (symbol && typeof symbol === 'string') {
+        const sym = symbol.toUpperCase();
+        if (!CONFIG.optionsSymbols.includes(sym)) {
+            CONFIG.optionsSymbols.push(sym);
+            io.emit('config', CONFIG);
+            console.log(`➕ Added ${sym} to watchlist`);
+        }
+        res.json({ success: true, watchlist: CONFIG.optionsSymbols });
+    } else {
+        res.status(400).json({ error: 'symbol is required' });
+    }
+});
+
+app.post('/api/settings/watchlist/remove', (req, res) => {
+    const { symbol } = req.body;
+    if (symbol && typeof symbol === 'string') {
+        const sym = symbol.toUpperCase();
+        CONFIG.optionsSymbols = CONFIG.optionsSymbols.filter(s => s !== sym);
+        io.emit('config', CONFIG);
+        console.log(`➖ Removed ${sym} from watchlist`);
+        res.json({ success: true, watchlist: CONFIG.optionsSymbols });
+    } else {
+        res.status(400).json({ error: 'symbol is required' });
+    }
+});
+
+app.post('/api/settings/trading', (req, res) => {
+    const { tradingAmount, takeProfitPercent, stopLossPercent } = req.body;
+
+    if (tradingAmount !== undefined) {
+        CONFIG.tradingAmount = Math.max(10, Math.min(10000, parseFloat(tradingAmount)));
+    }
+    if (takeProfitPercent !== undefined) {
+        CONFIG.takeProfitPercent = Math.max(0.05, Math.min(2, parseFloat(takeProfitPercent) / 100));
+    }
+    if (stopLossPercent !== undefined) {
+        CONFIG.stopLossPercent = Math.max(0.1, Math.min(1, parseFloat(stopLossPercent) / 100));
+    }
+
+    io.emit('config', CONFIG);
+    console.log(`⚙️ Settings updated - Amount: $${CONFIG.tradingAmount}, TP: ${CONFIG.takeProfitPercent * 100}%, SL: ${CONFIG.stopLossPercent * 100}%`);
+
+    res.json({
+        success: true,
+        tradingAmount: CONFIG.tradingAmount,
+        takeProfitPercent: CONFIG.takeProfitPercent * 100,
+        stopLossPercent: CONFIG.stopLossPercent * 100
+    });
 });
 
 app.post('/api/start', (req, res) => {
@@ -1301,9 +1530,11 @@ app.post('/api/chat', async (req, res) => {
         const result = await claudeAnalyst.chat(message, context, history || chatHistory);
 
         // Execute command if present
+        let cmd = null;
+        let commandResult = null;
+
         if (result.command) {
-            const cmd = result.command;
-            let commandResult = null;
+            cmd = result.command;
 
             switch (cmd.action) {
                 case 'start':
@@ -1337,6 +1568,85 @@ app.post('/api/chat', async (req, res) => {
                         commandResult = `Trade size set to $${cmd.params.amount}`;
                     }
                     break;
+                case 'addToWatchlist':
+                    if (cmd.params?.symbol) {
+                        const sym = cmd.params.symbol.toUpperCase();
+                        if (!CONFIG.optionsSymbols.includes(sym)) {
+                            CONFIG.optionsSymbols.push(sym);
+                            io.emit('config', CONFIG);
+                            commandResult = `Added ${sym} to watchlist`;
+                        } else {
+                            commandResult = `${sym} is already in watchlist`;
+                        }
+                    }
+                    break;
+                case 'removeFromWatchlist':
+                    if (cmd.params?.symbol) {
+                        const sym = cmd.params.symbol.toUpperCase();
+                        if (CONFIG.optionsSymbols.includes(sym)) {
+                            CONFIG.optionsSymbols = CONFIG.optionsSymbols.filter(s => s !== sym);
+                            io.emit('config', CONFIG);
+                            commandResult = `Removed ${sym} from watchlist`;
+                        } else {
+                            commandResult = `${sym} is not in watchlist`;
+                        }
+                    }
+                    break;
+                case 'setWatchlist':
+                    if (cmd.params?.symbols && Array.isArray(cmd.params.symbols)) {
+                        CONFIG.optionsSymbols = cmd.params.symbols.map(s => s.toUpperCase());
+                        io.emit('config', CONFIG);
+                        commandResult = `Watchlist set to: ${CONFIG.optionsSymbols.join(', ')}`;
+                    }
+                    break;
+                case 'showStrategyRankings':
+                case 'getStrategyRankings':
+                case 'strategyRankings':
+                    if (strategyManager) {
+                        const data = strategyManager.getDashboardData();
+                        if (data.strategies.length > 0) {
+                            const rankings = data.strategies.map((s, i) => {
+                                const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
+                                const pnlSign = s.totalPnL >= 0 ? '+' : '';
+                                return `${medal} **${s.name}**: $${s.currentBalance.toFixed(2)} (${pnlSign}$${s.totalPnL.toFixed(2)}, ${s.stats.winRate.toFixed(0)}% win rate)`;
+                            }).join('\n');
+                            commandResult = `Strategy Rankings:\n${rankings}`;
+                        }
+                    }
+                    break;
+                case 'pauseStrategy':
+                    if (strategyManager && cmd.params?.name) {
+                        const strategies = strategyManager.getAllStrategies();
+                        const strategy = strategies.find(s => s.name.toLowerCase().includes(cmd.params.name.toLowerCase()));
+                        if (strategy && strategy.isActive) {
+                            strategyManager.updateStrategy(strategy.id, { isActive: false });
+                            io.emit('strategies', strategyManager.getDashboardData());
+                            commandResult = `Paused ${strategy.name} strategy`;
+                        }
+                    }
+                    break;
+                case 'resumeStrategy':
+                    if (strategyManager && cmd.params?.name) {
+                        const strategies = strategyManager.getAllStrategies();
+                        const strategy = strategies.find(s => s.name.toLowerCase().includes(cmd.params.name.toLowerCase()));
+                        if (strategy && !strategy.isActive) {
+                            strategyManager.updateStrategy(strategy.id, { isActive: true });
+                            io.emit('strategies', strategyManager.getDashboardData());
+                            commandResult = `Resumed ${strategy.name} strategy`;
+                        }
+                    }
+                    break;
+                case 'resetStrategy':
+                    if (strategyManager && cmd.params?.name) {
+                        const strategies = strategyManager.getAllStrategies();
+                        const strategy = strategies.find(s => s.name.toLowerCase().includes(cmd.params.name.toLowerCase()));
+                        if (strategy) {
+                            strategyManager.resetStrategy(strategy.id);
+                            io.emit('strategies', strategyManager.getDashboardData());
+                            commandResult = `Reset ${strategy.name} strategy to $500`;
+                        }
+                    }
+                    break;
             }
 
             if (commandResult) {
@@ -1344,9 +1654,16 @@ app.post('/api/chat', async (req, res) => {
             }
         }
 
+        // For display commands, include the result in the response
+        let finalResponse = result.response;
+        const isRankingsCommand = cmd && ['showStrategyRankings', 'getStrategyRankings', 'strategyRankings'].includes(cmd.action);
+        if (commandResult && isRankingsCommand) {
+            finalResponse = `Here are the current strategy rankings:\n\n${commandResult.replace('Strategy Rankings:\n', '')}`;
+        }
+
         // Store in history
         chatHistory.push({ role: 'user', content: message });
-        chatHistory.push({ role: 'assistant', content: result.response });
+        chatHistory.push({ role: 'assistant', content: finalResponse });
 
         // Keep only last 20 messages
         while (chatHistory.length > 20) {
@@ -1354,8 +1671,9 @@ app.post('/api/chat', async (req, res) => {
         }
 
         res.json({
-            response: result.response,
+            response: finalResponse,
             commandExecuted: result.command ? result.command.action : null,
+            commandResult: commandResult || null,
             timestamp: result.timestamp
         });
 
@@ -1588,6 +1906,95 @@ function determineRecommendation(mtf, ensemble) {
         reason: 'No clear signal from strategies'
     };
 }
+
+// === STRATEGY MANAGER API ROUTES ===
+
+app.get('/api/strategies', (req, res) => {
+    if (!strategyManager) {
+        return res.json({ error: 'Strategy manager not available' });
+    }
+    res.json(strategyManager.getDashboardData());
+});
+
+app.get('/api/strategies/:id', (req, res) => {
+    if (!strategyManager) {
+        return res.json({ error: 'Strategy manager not available' });
+    }
+    const strategy = strategyManager.getStrategy(req.params.id);
+    if (!strategy) {
+        return res.status(404).json({ error: 'Strategy not found' });
+    }
+    res.json(strategy);
+});
+
+app.post('/api/strategies', (req, res) => {
+    if (!strategyManager) {
+        return res.json({ error: 'Strategy manager not available' });
+    }
+    try {
+        const strategy = strategyManager.createStrategy(req.body);
+        io.emit('strategies', strategyManager.getDashboardData());
+        res.json({ success: true, strategy });
+    } catch (e) {
+        res.status(400).json({ error: e.message });
+    }
+});
+
+app.put('/api/strategies/:id', (req, res) => {
+    if (!strategyManager) {
+        return res.json({ error: 'Strategy manager not available' });
+    }
+    try {
+        const strategy = strategyManager.updateStrategy(req.params.id, req.body);
+        io.emit('strategies', strategyManager.getDashboardData());
+        res.json({ success: true, strategy });
+    } catch (e) {
+        res.status(400).json({ error: e.message });
+    }
+});
+
+app.delete('/api/strategies/:id', (req, res) => {
+    if (!strategyManager) {
+        return res.json({ error: 'Strategy manager not available' });
+    }
+    try {
+        strategyManager.deleteStrategy(req.params.id);
+        io.emit('strategies', strategyManager.getDashboardData());
+        res.json({ success: true });
+    } catch (e) {
+        res.status(400).json({ error: e.message });
+    }
+});
+
+app.post('/api/strategies/:id/reset', (req, res) => {
+    if (!strategyManager) {
+        return res.json({ error: 'Strategy manager not available' });
+    }
+    try {
+        const strategy = strategyManager.resetStrategy(req.params.id);
+        io.emit('strategies', strategyManager.getDashboardData());
+        res.json({ success: true, strategy });
+    } catch (e) {
+        res.status(400).json({ error: e.message });
+    }
+});
+
+app.post('/api/strategies/:id/toggle', (req, res) => {
+    if (!strategyManager) {
+        return res.json({ error: 'Strategy manager not available' });
+    }
+    try {
+        const strategy = strategyManager.getStrategy(req.params.id);
+        if (!strategy) {
+            return res.status(404).json({ error: 'Strategy not found' });
+        }
+        strategyManager.updateStrategy(req.params.id, { isActive: !strategy.isActive });
+        io.emit('strategies', strategyManager.getDashboardData());
+        res.json({ success: true, isActive: !strategy.isActive });
+    } catch (e) {
+        res.status(400).json({ error: e.message });
+    }
+});
 
 // === SOCKET CONNECTIONS ===
 

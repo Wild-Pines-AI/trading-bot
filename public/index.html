@@ -671,6 +671,128 @@
             font-size: 14px;
             font-weight: 600;
             color: #10b981;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .setting-value:hover {
+            background: rgba(16, 185, 129, 0.15);
+        }
+
+        .setting-value.editing {
+            background: rgba(30, 41, 59, 0.8);
+            padding: 0;
+        }
+
+        .setting-input {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            border-radius: 6px;
+            color: #10b981;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 6px 10px;
+            width: 80px;
+            text-align: right;
+            outline: none;
+        }
+
+        .setting-input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+        }
+
+        /* Watchlist chips */
+        .watchlist-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .watchlist-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #a5b4fc;
+            transition: all 0.2s ease;
+        }
+
+        .watchlist-chip:hover {
+            background: rgba(99, 102, 241, 0.25);
+            border-color: rgba(99, 102, 241, 0.5);
+        }
+
+        .watchlist-chip .remove-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            background: rgba(239, 68, 68, 0.3);
+            border: none;
+            border-radius: 50%;
+            color: #f87171;
+            font-size: 12px;
+            line-height: 1;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.2s ease;
+        }
+
+        .watchlist-chip:hover .remove-btn {
+            opacity: 1;
+        }
+
+        .watchlist-chip .remove-btn:hover {
+            background: rgba(239, 68, 68, 0.5);
+        }
+
+        .add-symbol-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px dashed rgba(16, 185, 129, 0.4);
+            border-radius: 50%;
+            color: #34d399;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .add-symbol-btn:hover {
+            background: rgba(16, 185, 129, 0.25);
+            border-style: solid;
+            transform: scale(1.1);
+        }
+
+        .add-symbol-input {
+            padding: 6px 12px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            border-radius: 20px;
+            color: #34d399;
+            font-size: 13px;
+            font-weight: 600;
+            width: 70px;
+            text-transform: uppercase;
+            outline: none;
+        }
+
+        .add-symbol-input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
         }
 
         /* Chart */
@@ -1088,6 +1210,317 @@
             box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);
         }
 
+        /* Strategy Arena */
+        .strategy-arena {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .strategy-card {
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .strategy-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+        }
+
+        .strategy-card.rank-1::before {
+            background: linear-gradient(90deg, #fbbf24, #f59e0b);
+        }
+
+        .strategy-card.rank-2::before {
+            background: linear-gradient(90deg, #94a3b8, #64748b);
+        }
+
+        .strategy-card.rank-3::before {
+            background: linear-gradient(90deg, #b45309, #92400e);
+        }
+
+        .strategy-card.inactive {
+            opacity: 0.5;
+        }
+
+        .strategy-card:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .strategy-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .strategy-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .strategy-rank {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .strategy-rank.gold {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+        }
+
+        .strategy-rank.silver {
+            background: rgba(148, 163, 184, 0.2);
+            color: #94a3b8;
+        }
+
+        .strategy-rank.bronze {
+            background: rgba(180, 83, 9, 0.2);
+            color: #d97706;
+        }
+
+        .strategy-desc {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 15px;
+        }
+
+        .strategy-balance {
+            text-align: center;
+            padding: 15px;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .strategy-balance-label {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .strategy-balance-value {
+            font-size: 28px;
+            font-weight: 800;
+            margin: 5px 0;
+        }
+
+        .strategy-balance-value.positive {
+            background: linear-gradient(135deg, #34d399, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .strategy-balance-value.negative {
+            background: linear-gradient(135deg, #f87171, #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .strategy-balance-value.neutral {
+            color: #fff;
+        }
+
+        .strategy-pnl {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .strategy-pnl.positive { color: #10b981; }
+        .strategy-pnl.negative { color: #ef4444; }
+
+        .strategy-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .strategy-stat {
+            text-align: center;
+            padding: 8px;
+            background: rgba(51, 65, 85, 0.4);
+            border-radius: 8px;
+        }
+
+        .strategy-stat-label {
+            font-size: 10px;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .strategy-stat-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .strategy-settings {
+            font-size: 11px;
+            color: #64748b;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(51, 65, 85, 0.3);
+            border-radius: 8px;
+        }
+
+        .strategy-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .strategy-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .strategy-btn.toggle {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .strategy-btn.toggle:hover {
+            background: rgba(16, 185, 129, 0.25);
+        }
+
+        .strategy-btn.toggle.paused {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .strategy-btn.reset {
+            background: rgba(100, 116, 139, 0.15);
+            color: #94a3b8;
+            border: 1px solid rgba(100, 116, 139, 0.3);
+        }
+
+        .strategy-btn.reset:hover {
+            background: rgba(100, 116, 139, 0.25);
+        }
+
+        .strategy-btn.delete {
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            flex: 0;
+            padding: 8px 12px;
+        }
+
+        .strategy-btn.delete:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: rgba(30, 41, 59, 0.95);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 480px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 25px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            padding: 20px 25px;
+            border-top: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
         /* Responsive */
         @media (max-width: 1024px) {
             .content-grid {
@@ -1142,18 +1575,20 @@
 
         <!-- Simple Status Bar -->
         <div class="status-bar">
-            <div class="status-item">
+            <div class="status-item" style="margin-right: 30px;">
                 <div class="status-dot green" id="riskDot"></div>
                 <span class="status-label">Risk Level:</span>
-                <span class="status-value" id="riskLevel">Normal</span>
+                <span class="status-value" id="riskLevel" style="cursor: default;">Normal</span>
             </div>
-            <div class="status-item">
+            <div class="status-item" style="flex: 1; margin-right: 30px;">
                 <span class="status-label">Watching:</span>
-                <span class="status-value" id="watchingSymbols">SPY, QQQ</span>
+                <div class="watchlist-container" id="watchlistContainer">
+                    <!-- Populated by JS -->
+                </div>
             </div>
             <div class="status-item">
                 <span class="status-label">Win Rate:</span>
-                <span class="status-value" id="winRateSimple">--</span>
+                <span class="status-value" id="winRateSimple" style="cursor: default;">--</span>
             </div>
         </div>
 
@@ -1286,15 +1721,15 @@
                         </div>
                         <div class="setting-row">
                             <span class="setting-label">Trade Size</span>
-                            <span class="setting-value" id="tradeSizeDisplay">$500</span>
+                            <span class="setting-value" id="tradeSizeDisplay" onclick="editSetting('tradeSize', this)" title="Click to edit">$500</span>
                         </div>
                         <div class="setting-row">
                             <span class="setting-label">Take Profit At</span>
-                            <span class="setting-value" id="takeProfitDisplay">+20%</span>
+                            <span class="setting-value" id="takeProfitDisplay" onclick="editSetting('takeProfit', this)" title="Click to edit">+20%</span>
                         </div>
                         <div class="setting-row">
                             <span class="setting-label">Stop Loss At</span>
-                            <span class="setting-value" id="stopLossDisplay">-50%</span>
+                            <span class="setting-value" id="stopLossDisplay" onclick="editSetting('stopLoss', this)" title="Click to edit">-50%</span>
                         </div>
                     </div>
                 </div>
@@ -1313,6 +1748,81 @@
                             <div class="activity-message">Dashboard loaded. Waiting for market to open...</div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Strategy Arena - Multi-Strategy Comparison -->
+        <div class="panel" style="margin-top: 30px;">
+            <div class="panel-header">
+                <span>Strategy Arena - Virtual Trading Comparison</span>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <span id="strategyCount" style="font-size: 12px; color: #64748b;">0 strategies</span>
+                    <button class="toggle-btn" onclick="showCreateStrategy()" style="padding: 6px 12px; font-size: 11px;">+ New</button>
+                </div>
+            </div>
+            <div class="panel-content">
+                <div id="strategyArena" class="strategy-arena">
+                    <!-- Populated by JS -->
+                    <div style="text-align: center; padding: 40px; color: #64748b;">
+                        Loading strategies...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Strategy Modal -->
+        <div id="createStrategyModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Create New Strategy</h3>
+                    <button onclick="hideCreateStrategy()" style="background: none; border: none; color: #94a3b8; font-size: 20px; cursor: pointer;">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Strategy Name</label>
+                        <input type="text" id="newStrategyName" placeholder="My Strategy" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input type="text" id="newStrategyDesc" placeholder="Brief description" class="form-input">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Starting Balance</label>
+                            <input type="number" id="newStrategyBalance" value="500" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label>Trade Size</label>
+                            <input type="number" id="newStrategyAmount" value="100" class="form-input">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Take Profit %</label>
+                            <input type="number" id="newStrategyTP" value="25" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label>Stop Loss %</label>
+                            <input type="number" id="newStrategySL" value="40" class="form-input">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Symbols (comma separated)</label>
+                        <input type="text" id="newStrategySymbols" value="SPY" class="form-input" placeholder="SPY, QQQ, AAPL">
+                    </div>
+                    <div class="form-group">
+                        <label>Option Type</label>
+                        <select id="newStrategyType" class="form-input">
+                            <option value="both">Calls & Puts</option>
+                            <option value="call">Calls Only</option>
+                            <option value="put">Puts Only</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button onclick="hideCreateStrategy()" class="btn btn-secondary">Cancel</button>
+                    <button onclick="createStrategy()" class="btn btn-start">Create Strategy</button>
                 </div>
             </div>
         </div>
@@ -1394,7 +1904,7 @@
                 document.getElementById('tradeSizeDisplay').textContent = formatMoney(data.config.tradingAmount);
                 document.getElementById('takeProfitDisplay').textContent = `+${(data.config.takeProfitPercent * 100).toFixed(0)}%`;
                 document.getElementById('stopLossDisplay').textContent = `-${(data.config.stopLossPercent * 100).toFixed(0)}%`;
-                document.getElementById('watchingSymbols').textContent = data.config.watchlist?.join(', ') || 'SPY, QQQ';
+                updateWatchlistDisplay(data.config.optionsSymbols || ['SPY', 'QQQ']);
             }
 
             // Bot status
@@ -1403,6 +1913,11 @@
             // Record for chart
             if (data.account?.portfolioValue) {
                 recordValue(data.account.portfolioValue);
+            }
+
+            // Update strategies if available
+            if (data.strategies) {
+                updateStrategiesDisplay(data.strategies);
             }
         }
 
@@ -1536,6 +2051,184 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ symbol, qty })
             });
+        }
+
+        // === WATCHLIST MANAGEMENT ===
+        let currentWatchlist = ['SPY', 'QQQ'];
+
+        function updateWatchlistDisplay(symbols) {
+            currentWatchlist = symbols || ['SPY', 'QQQ'];
+            const container = document.getElementById('watchlistContainer');
+
+            let html = currentWatchlist.map(symbol => `
+                <div class="watchlist-chip">
+                    <span>${symbol}</span>
+                    <button class="remove-btn" onclick="removeFromWatchlist('${symbol}')" title="Remove ${symbol}">&times;</button>
+                </div>
+            `).join('');
+
+            html += `<button class="add-symbol-btn" onclick="showAddSymbolInput()" title="Add symbol">+</button>`;
+            container.innerHTML = html;
+        }
+
+        function showAddSymbolInput() {
+            const container = document.getElementById('watchlistContainer');
+            const addBtn = container.querySelector('.add-symbol-btn');
+
+            // Replace add button with input
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'add-symbol-input';
+            input.placeholder = 'AAPL';
+            input.maxLength = 5;
+
+            input.onkeydown = async (e) => {
+                if (e.key === 'Enter') {
+                    const symbol = input.value.trim().toUpperCase();
+                    if (symbol && symbol.length >= 1 && symbol.length <= 5) {
+                        await addToWatchlist(symbol);
+                    }
+                    updateWatchlistDisplay(currentWatchlist);
+                } else if (e.key === 'Escape') {
+                    updateWatchlistDisplay(currentWatchlist);
+                }
+            };
+
+            input.onblur = () => {
+                setTimeout(() => updateWatchlistDisplay(currentWatchlist), 100);
+            };
+
+            addBtn.replaceWith(input);
+            input.focus();
+        }
+
+        async function addToWatchlist(symbol) {
+            try {
+                const response = await fetch('/api/settings/watchlist/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ symbol })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    currentWatchlist = data.watchlist;
+                    addActivity('alert', 'Watchlist', `Added ${symbol}`);
+                }
+            } catch (e) {
+                console.error('Failed to add to watchlist:', e);
+            }
+        }
+
+        async function removeFromWatchlist(symbol) {
+            try {
+                const response = await fetch('/api/settings/watchlist/remove', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ symbol })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    currentWatchlist = data.watchlist;
+                    updateWatchlistDisplay(currentWatchlist);
+                    addActivity('alert', 'Watchlist', `Removed ${symbol}`);
+                }
+            } catch (e) {
+                console.error('Failed to remove from watchlist:', e);
+            }
+        }
+
+        // === SETTINGS EDITING ===
+        function editSetting(setting, element) {
+            // Get current value
+            const currentText = element.textContent;
+            let currentValue;
+
+            if (setting === 'tradeSize') {
+                currentValue = parseFloat(currentText.replace(/[$,]/g, ''));
+            } else {
+                currentValue = parseFloat(currentText.replace(/[+\-%]/g, ''));
+            }
+
+            // Create input
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.className = 'setting-input';
+            input.value = currentValue;
+
+            if (setting === 'tradeSize') {
+                input.min = 10;
+                input.max = 10000;
+                input.step = 10;
+            } else {
+                input.min = 5;
+                input.max = 100;
+                input.step = 5;
+            }
+
+            // Save original content
+            const originalContent = element.textContent;
+
+            // Replace text with input
+            element.classList.add('editing');
+            element.textContent = '';
+            element.appendChild(input);
+            input.focus();
+            input.select();
+
+            // Handle save
+            const saveValue = async () => {
+                const newValue = parseFloat(input.value);
+                element.classList.remove('editing');
+
+                if (isNaN(newValue)) {
+                    element.textContent = originalContent;
+                    return;
+                }
+
+                try {
+                    let body = {};
+                    let displayValue = '';
+
+                    if (setting === 'tradeSize') {
+                        body.tradingAmount = newValue;
+                        displayValue = formatMoney(newValue);
+                    } else if (setting === 'takeProfit') {
+                        body.takeProfitPercent = newValue;
+                        displayValue = `+${newValue}%`;
+                    } else if (setting === 'stopLoss') {
+                        body.stopLossPercent = newValue;
+                        displayValue = `-${newValue}%`;
+                    }
+
+                    const response = await fetch('/api/settings/trading', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(body)
+                    });
+
+                    const data = await response.json();
+                    if (data.success) {
+                        element.textContent = displayValue;
+                        addActivity('alert', 'Settings', `Updated ${setting} to ${displayValue}`);
+                    } else {
+                        element.textContent = originalContent;
+                    }
+                } catch (e) {
+                    console.error('Failed to update setting:', e);
+                    element.textContent = originalContent;
+                }
+            };
+
+            input.onkeydown = (e) => {
+                if (e.key === 'Enter') {
+                    saveValue();
+                } else if (e.key === 'Escape') {
+                    element.classList.remove('editing');
+                    element.textContent = originalContent;
+                }
+            };
+
+            input.onblur = saveValue;
         }
 
         // Toggle advanced view
@@ -1782,6 +2475,14 @@
         // Init
         initChart();
         initHistoryChart();
+        updateWatchlistDisplay(['SPY', 'QQQ']); // Initial display, will be updated by socket
+
+        // Fetch initial settings
+        fetch('/api/settings').then(r => r.json()).then(settings => {
+            if (settings.watchlist) {
+                updateWatchlistDisplay(settings.watchlist);
+            }
+        }).catch(() => {});
 
         // Fetch risk/analytics periodically
         setInterval(() => {
@@ -2243,6 +2944,161 @@
             const messagesDiv = document.getElementById('chatMessages');
             messagesDiv.scrollTop = messagesDiv.scrollHeight;
         }
+
+        // === STRATEGY ARENA FUNCTIONS ===
+
+        function updateStrategiesDisplay(strategiesData) {
+            if (!strategiesData || !strategiesData.strategies) return;
+
+            const container = document.getElementById('strategyArena');
+            const countEl = document.getElementById('strategyCount');
+
+            countEl.textContent = `${strategiesData.activeCount}/${strategiesData.count} active`;
+
+            if (strategiesData.strategies.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #64748b; grid-column: 1 / -1;">
+                        <p>No strategies yet. Click "+ New" to create your first strategy.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = strategiesData.strategies.map((s, index) => {
+                const pnl = s.totalPnL;
+                const pnlClass = pnl > 0 ? 'positive' : pnl < 0 ? 'negative' : 'neutral';
+                const rankClass = index === 0 ? 'rank-1' : index === 1 ? 'rank-2' : index === 2 ? 'rank-3' : '';
+                const rankBadge = index === 0 ? '<span class="strategy-rank gold">1st</span>' :
+                                  index === 1 ? '<span class="strategy-rank silver">2nd</span>' :
+                                  index === 2 ? '<span class="strategy-rank bronze">3rd</span>' : '';
+
+                return `
+                    <div class="strategy-card ${rankClass} ${s.isActive ? '' : 'inactive'}">
+                        <div class="strategy-card-header">
+                            <div class="strategy-name">${s.name}</div>
+                            ${rankBadge}
+                        </div>
+                        <div class="strategy-desc">${s.description || 'No description'}</div>
+
+                        <div class="strategy-balance">
+                            <div class="strategy-balance-label">Virtual Balance</div>
+                            <div class="strategy-balance-value ${pnlClass}">${formatMoney(s.currentBalance)}</div>
+                            <div class="strategy-pnl ${pnlClass}">
+                                ${pnl >= 0 ? '+' : ''}${formatMoney(pnl)} (${pnl >= 0 ? '+' : ''}${s.pnlPercent.toFixed(1)}%)
+                            </div>
+                        </div>
+
+                        <div class="strategy-stats">
+                            <div class="strategy-stat">
+                                <div class="strategy-stat-value">${s.stats.totalTrades}</div>
+                                <div class="strategy-stat-label">Trades</div>
+                            </div>
+                            <div class="strategy-stat">
+                                <div class="strategy-stat-value">${s.stats.winRate.toFixed(0)}%</div>
+                                <div class="strategy-stat-label">Win Rate</div>
+                            </div>
+                            <div class="strategy-stat">
+                                <div class="strategy-stat-value">${s.stats.maxDrawdown.toFixed(1)}%</div>
+                                <div class="strategy-stat-label">Drawdown</div>
+                            </div>
+                        </div>
+
+                        <div class="strategy-settings">
+                            <strong>Settings:</strong> ${s.settings.symbols.join(', ')} |
+                            TP: ${(s.settings.takeProfitPercent * 100).toFixed(0)}% |
+                            SL: ${(s.settings.stopLossPercent * 100).toFixed(0)}% |
+                            ${s.settings.optionType === 'both' ? 'Calls & Puts' : s.settings.optionType === 'call' ? 'Calls Only' : 'Puts Only'}
+                            ${s.positions.length > 0 ? `<br><strong style="color: #fbbf24;">Open Positions: ${s.positions.length}</strong>` : ''}
+                        </div>
+
+                        <div class="strategy-actions">
+                            <button class="strategy-btn toggle ${s.isActive ? '' : 'paused'}" onclick="toggleStrategy('${s.id}')">
+                                ${s.isActive ? 'Active' : 'Paused'}
+                            </button>
+                            <button class="strategy-btn reset" onclick="resetStrategy('${s.id}')">Reset</button>
+                            <button class="strategy-btn delete" onclick="deleteStrategy('${s.id}')">&times;</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function toggleStrategy(id) {
+            try {
+                await fetch(`/api/strategies/${id}/toggle`, { method: 'POST' });
+            } catch (e) {
+                console.error('Failed to toggle strategy:', e);
+            }
+        }
+
+        async function resetStrategy(id) {
+            if (!confirm('Reset this strategy? This will clear all trades and reset the balance to $500.')) return;
+            try {
+                await fetch(`/api/strategies/${id}/reset`, { method: 'POST' });
+                addActivity('alert', 'Strategy', 'Strategy reset');
+            } catch (e) {
+                console.error('Failed to reset strategy:', e);
+            }
+        }
+
+        async function deleteStrategy(id) {
+            if (!confirm('Delete this strategy permanently?')) return;
+            try {
+                await fetch(`/api/strategies/${id}`, { method: 'DELETE' });
+                addActivity('alert', 'Strategy', 'Strategy deleted');
+            } catch (e) {
+                console.error('Failed to delete strategy:', e);
+            }
+        }
+
+        function showCreateStrategy() {
+            document.getElementById('createStrategyModal').style.display = 'flex';
+        }
+
+        function hideCreateStrategy() {
+            document.getElementById('createStrategyModal').style.display = 'none';
+        }
+
+        async function createStrategy() {
+            const strategy = {
+                name: document.getElementById('newStrategyName').value || 'My Strategy',
+                description: document.getElementById('newStrategyDesc').value,
+                startingBalance: parseFloat(document.getElementById('newStrategyBalance').value) || 500,
+                tradingAmount: parseFloat(document.getElementById('newStrategyAmount').value) || 100,
+                takeProfitPercent: parseFloat(document.getElementById('newStrategyTP').value) / 100 || 0.25,
+                stopLossPercent: parseFloat(document.getElementById('newStrategySL').value) / 100 || 0.40,
+                symbols: document.getElementById('newStrategySymbols').value.split(',').map(s => s.trim().toUpperCase()).filter(s => s),
+                optionType: document.getElementById('newStrategyType').value
+            };
+
+            try {
+                const response = await fetch('/api/strategies', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(strategy)
+                });
+                const data = await response.json();
+                if (data.success) {
+                    hideCreateStrategy();
+                    addActivity('alert', 'Strategy', `Created "${strategy.name}"`);
+                    // Clear form
+                    document.getElementById('newStrategyName').value = '';
+                    document.getElementById('newStrategyDesc').value = '';
+                }
+            } catch (e) {
+                console.error('Failed to create strategy:', e);
+            }
+        }
+
+        // Fetch initial strategies
+        fetch('/api/strategies').then(r => r.json()).then(data => {
+            updateStrategiesDisplay(data);
+        }).catch(() => {});
+
+        // Listen for strategy updates
+        socket.on('strategies', (data) => {
+            updateStrategiesDisplay(data);
+        });
 
         async function clearChatHistory() {
             try {
