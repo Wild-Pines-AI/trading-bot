@@ -959,6 +959,32 @@
             </div>
         </div>
 
+        <!-- AI Trading Assistant Chat -->
+        <div class="chat-panel">
+            <div class="chat-header">
+                <div class="chat-header-title">
+                    <div class="ai-icon">AI</div>
+                    <span>Trading Assistant</span>
+                </div>
+                <button class="toggle-btn" onclick="clearChatHistory()" style="padding: 6px 12px; font-size: 11px;">Clear</button>
+            </div>
+            <div class="chat-suggestions" id="chatSuggestions">
+                <button class="chat-suggestion" onclick="sendSuggestion('How am I doing today?')">How am I doing?</button>
+                <button class="chat-suggestion" onclick="sendSuggestion('Explain my last trade')">Explain last trade</button>
+                <button class="chat-suggestion" onclick="sendSuggestion('What is a stop loss?')">What's a stop loss?</button>
+                <button class="chat-suggestion" onclick="sendSuggestion('Make the bot more conservative')">Be more conservative</button>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="chat-message system">
+                    Hi! I'm your trading assistant. Ask me anything about your trades, settings, or how options work.
+                </div>
+            </div>
+            <div class="chat-input-container">
+                <input type="text" class="chat-input" id="chatInput" placeholder="Ask me anything..." onkeypress="handleChatKeypress(event)">
+                <button class="chat-send-btn" id="chatSendBtn" onclick="sendChatMessage()">Send</button>
+            </div>
+        </div>
+
         <!-- Main Content -->
         <div class="content-grid">
             <!-- Left Column - Positions & Chart -->
@@ -1090,32 +1116,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <!-- AI Trading Assistant Chat -->
-        <div class="chat-panel">
-            <div class="chat-header">
-                <div class="chat-header-title">
-                    <div class="ai-icon">AI</div>
-                    <span>Trading Assistant</span>
-                </div>
-                <button class="toggle-btn" onclick="clearChatHistory()" style="padding: 6px 12px; font-size: 11px;">Clear</button>
-            </div>
-            <div class="chat-suggestions" id="chatSuggestions">
-                <button class="chat-suggestion" onclick="sendSuggestion('How am I doing today?')">How am I doing?</button>
-                <button class="chat-suggestion" onclick="sendSuggestion('Explain my last trade')">Explain last trade</button>
-                <button class="chat-suggestion" onclick="sendSuggestion('What is a stop loss?')">What's a stop loss?</button>
-                <button class="chat-suggestion" onclick="sendSuggestion('Make the bot more conservative')">Be more conservative</button>
-            </div>
-            <div class="chat-messages" id="chatMessages">
-                <div class="chat-message system">
-                    Hi! I'm your trading assistant. Ask me anything about your trades, settings, or how options work.
-                </div>
-            </div>
-            <div class="chat-input-container">
-                <input type="text" class="chat-input" id="chatInput" placeholder="Ask me anything..." onkeypress="handleChatKeypress(event)">
-                <button class="chat-send-btn" id="chatSendBtn" onclick="sendChatMessage()">Send</button>
             </div>
         </div>
 
