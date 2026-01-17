@@ -1,14 +1,14 @@
 {
   "2026-01-16": {
-    "trades": 3,
-    "wins": 1,
-    "losses": 2,
-    "totalPnL": -60.000000000000014,
-    "grossProfit": 35.999999999999986,
-    "grossLoss": 96,
+    "trades": 6,
+    "wins": 3,
+    "losses": 3,
+    "totalPnL": -44.00000000000002,
+    "grossProfit": 93.99999999999997,
+    "grossLoss": 138,
     "largestWin": 35.999999999999986,
     "largestLoss": -50,
     "startingBalance": 100004.02,
-    "endingBalance": 99915.82
+    "endingBalance": 99935.6
   }
 }
