@@ -1257,6 +1257,123 @@ app.post('/api/claude/quick-sentiment', async (req, res) => {
     }
 });
 
+// === AI CHAT ASSISTANT ===
+
+// Store chat history in memory (per session)
+const chatHistory = [];
+
+app.post('/api/chat', async (req, res) => {
+    const { message, history } = req.body;
+
+    if (!message) {
+        return res.status(400).json({ error: 'Message is required' });
+    }
+
+    try {
+        // Get current context
+        const account = await getAccount();
+        const positions = await getPositions();
+
+        // Get recent trades and daily stats from analytics
+        let recentTrades = [];
+        let dailyStats = null;
+        if (analyticsEngine) {
+            recentTrades = analyticsEngine.getTradeJournal({ limit: 10 });
+            const today = new Date().toISOString().split('T')[0];
+            const allStats = analyticsEngine.dailyStats || {};
+            dailyStats = allStats[today] || { trades: 0, wins: 0, losses: 0, totalPnL: 0 };
+        }
+
+        // Build context
+        const context = {
+            account: account ? {
+                portfolioValue: parseFloat(account.portfolio_value),
+                cash: parseFloat(account.cash),
+                buyingPower: parseFloat(account.buying_power)
+            } : null,
+            positions: positions,
+            recentTrades: recentTrades,
+            config: CONFIG,
+            dailyStats: dailyStats
+        };
+
+        // Get response from Claude
+        const result = await claudeAnalyst.chat(message, context, history || chatHistory);
+
+        // Execute command if present
+        if (result.command) {
+            const cmd = result.command;
+            let commandResult = null;
+
+            switch (cmd.action) {
+                case 'start':
+                    CONFIG.isRunning = true;
+                    io.emit('status', { isRunning: true });
+                    commandResult = 'Bot started';
+                    break;
+                case 'stop':
+                    CONFIG.isRunning = false;
+                    io.emit('status', { isRunning: false });
+                    commandResult = 'Bot stopped';
+                    break;
+                case 'setTakeProfit':
+                    if (cmd.params?.percent) {
+                        CONFIG.takeProfitPercent = cmd.params.percent / 100;
+                        io.emit('config', CONFIG);
+                        commandResult = `Take profit set to ${cmd.params.percent}%`;
+                    }
+                    break;
+                case 'setStopLoss':
+                    if (cmd.params?.percent) {
+                        CONFIG.stopLossPercent = cmd.params.percent / 100;
+                        io.emit('config', CONFIG);
+                        commandResult = `Stop loss set to ${cmd.params.percent}%`;
+                    }
+                    break;
+                case 'setTradeSize':
+                    if (cmd.params?.amount) {
+                        CONFIG.tradingAmount = cmd.params.amount;
+                        io.emit('config', CONFIG);
+                        commandResult = `Trade size set to $${cmd.params.amount}`;
+                    }
+                    break;
+            }
+
+            if (commandResult) {
+                console.log(`🤖 AI executed command: ${commandResult}`);
+            }
+        }
+
+        // Store in history
+        chatHistory.push({ role: 'user', content: message });
+        chatHistory.push({ role: 'assistant', content: result.response });
+
+        // Keep only last 20 messages
+        while (chatHistory.length > 20) {
+            chatHistory.shift();
+        }
+
+        res.json({
+            response: result.response,
+            commandExecuted: result.command ? result.command.action : null,
+            timestamp: result.timestamp
+        });
+
+    } catch (error) {
+        console.error('Chat error:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+app.get('/api/chat/history', (req, res) => {
+    res.json(chatHistory);
+});
+
+app.delete('/api/chat/history', (req, res) => {
+    chatHistory.length = 0;
+    res.json({ success: true, message: 'Chat history cleared' });
+});
+
 // === ANALYTICS API ROUTES ===
 
 app.get('/api/analytics', (req, res) => {
