@@ -807,7 +807,7 @@
                 <!-- Simple Chart -->
                 <div class="panel">
                     <div class="panel-header">
-                        <span>Account Value Over Time</span>
+                        <span>Today's Account Value</span>
                         <span id="chartMetrics" style="font-size: 12px; color: #64748b;">--</span>
                     </div>
                     <div class="panel-content">
@@ -818,6 +818,30 @@
                         </div>
                         <div class="chart-container">
                             <canvas id="simpleChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Historical Chart -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <span>Account History</span>
+                        <select id="historyFilter" onchange="updateHistoryChart()" style="padding: 6px 12px; background: #334155; border: none; border-radius: 6px; color: #fff; font-size: 12px; cursor: pointer;">
+                            <option value="7">Last 7 Days</option>
+                            <option value="1">Today</option>
+                            <option value="2">Yesterday</option>
+                            <option value="30">Last Month</option>
+                            <option value="365">Last Year</option>
+                        </select>
+                    </div>
+                    <div class="panel-content">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 12px; color: #94a3b8;">
+                            <span>Start: <span id="historyStart" style="color: #fff;">--</span></span>
+                            <span>End: <span id="historyEnd" style="color: #fff;">--</span></span>
+                            <span>Change: <span id="historyChange" style="color: #10b981;">--</span></span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="historyChart"></canvas>
                         </div>
                     </div>
                 </div>
@@ -1335,6 +1359,7 @@
 
         // Init
         initChart();
+        initHistoryChart();
 
         // Fetch risk/analytics periodically
         setInterval(() => {
@@ -1363,6 +1388,190 @@
                 document.getElementById('winRateSimple').textContent = `${parseFloat(data.allTime.summary.winRate).toFixed(0)}%`;
             }
         }).catch(() => {});
+
+        // Historical Chart
+        let historyChart = null;
+        let historicalData = [];
+
+        function initHistoryChart() {
+            const ctx = document.getElementById('historyChart').getContext('2d');
+
+            historyChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Account Value',
+                        data: [],
+                        borderColor: '#06b6d4',
+                        backgroundColor: 'rgba(6, 182, 212, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#06b6d4',
+                        pointBorderColor: '#06b6d4',
+                        pointHoverRadius: 8,
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#06b6d4',
+                        pointHoverBorderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            enabled: true,
+                            backgroundColor: '#1e293b',
+                            titleColor: '#fff',
+                            bodyColor: '#94a3b8',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            padding: 12,
+                            displayColors: false,
+                            callbacks: {
+                                title: function(items) {
+                                    return items[0].label;
+                                },
+                                label: function(context) {
+                                    return 'Account: $' + context.raw.toLocaleString('en-US', {minimumFractionDigits: 2});
+                                },
+                                afterLabel: function(context) {
+                                    const dataPoint = historicalData[context.dataIndex];
+                                    if (dataPoint?.pnl !== undefined) {
+                                        return `Day P/L: ${dataPoint.pnl >= 0 ? '+' : ''}$${dataPoint.pnl.toFixed(2)}`;
+                                    }
+                                    return '';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: true,
+                            grid: { color: 'rgba(255,255,255,0.03)' },
+                            ticks: { color: '#64748b', maxTicksLimit: 7 }
+                        },
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: {
+                                color: '#64748b',
+                                callback: v => '$' + v.toLocaleString()
+                            }
+                        }
+                    },
+                    onHover: (event, chartElement) => {
+                        event.native.target.style.cursor = chartElement.length ? 'crosshair' : 'default';
+                    }
+                }
+            });
+
+            updateHistoryChart();
+        }
+
+        async function updateHistoryChart() {
+            const days = parseInt(document.getElementById('historyFilter').value);
+
+            try {
+                // Fetch equity curve and daily stats
+                const [equityCurve, dailyStats] = await Promise.all([
+                    fetch('/api/analytics/equity-curve').then(r => r.json()),
+                    fetch(`/api/analytics/daily?days=${days}`).then(r => r.json())
+                ]);
+
+                // Build historical data from daily stats or equity curve
+                historicalData = [];
+                let labels = [];
+                let values = [];
+
+                if (dailyStats && dailyStats.length > 0) {
+                    // Use daily stats
+                    const filtered = dailyStats.slice(-days);
+                    filtered.forEach(day => {
+                        const date = new Date(day.date);
+                        labels.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+                        values.push(day.endBalance || day.startBalance || 100000);
+                        historicalData.push({
+                            date: day.date,
+                            value: day.endBalance || day.startBalance,
+                            pnl: day.pnl || 0
+                        });
+                    });
+                } else if (equityCurve && equityCurve.length > 0) {
+                    // Use equity curve
+                    const filtered = equityCurve.slice(-days);
+                    filtered.forEach(point => {
+                        const date = new Date(point.timestamp || point.date);
+                        labels.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+                        values.push(point.value || point.balance || 100000);
+                        historicalData.push({
+                            date: point.timestamp || point.date,
+                            value: point.value || point.balance
+                        });
+                    });
+                } else {
+                    // No data - use chart data from localStorage as fallback
+                    const stored = JSON.parse(localStorage.getItem('simpleChartData') || '[]');
+                    if (stored.length > 0) {
+                        // Group by day
+                        const byDay = {};
+                        stored.forEach(d => {
+                            const date = new Date(d.time).toDateString();
+                            if (!byDay[date] || d.time > byDay[date].time) {
+                                byDay[date] = d;
+                            }
+                        });
+
+                        Object.entries(byDay).slice(-days).forEach(([date, d]) => {
+                            labels.push(new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+                            values.push(d.value);
+                            historicalData.push({ date, value: d.value });
+                        });
+                    }
+                }
+
+                // Update chart
+                if (historyChart) {
+                    historyChart.data.labels = labels;
+                    historyChart.data.datasets[0].data = values;
+
+                    // Color based on trend
+                    if (values.length >= 2) {
+                        const isUp = values[values.length - 1] >= values[0];
+                        const color = isUp ? '#10b981' : '#ef4444';
+                        historyChart.data.datasets[0].borderColor = color;
+                        historyChart.data.datasets[0].pointBackgroundColor = color;
+                        historyChart.data.datasets[0].pointBorderColor = color;
+                        historyChart.data.datasets[0].pointHoverBorderColor = color;
+                        historyChart.data.datasets[0].backgroundColor = isUp ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)';
+                    }
+
+                    historyChart.update();
+                }
+
+                // Update metrics
+                if (values.length > 0) {
+                    const start = values[0];
+                    const end = values[values.length - 1];
+                    const change = end - start;
+                    const changePct = ((change / start) * 100).toFixed(2);
+
+                    document.getElementById('historyStart').textContent = '$' + start.toLocaleString('en-US', {minimumFractionDigits: 2});
+                    document.getElementById('historyEnd').textContent = '$' + end.toLocaleString('en-US', {minimumFractionDigits: 2});
+                    document.getElementById('historyChange').textContent = `${change >= 0 ? '+' : ''}$${change.toFixed(2)} (${changePct}%)`;
+                    document.getElementById('historyChange').style.color = change >= 0 ? '#10b981' : '#ef4444';
+                }
+
+            } catch (e) {
+                console.error('Error fetching history:', e);
+            }
+        }
 
         // Trade History
         let allTrades = [];
