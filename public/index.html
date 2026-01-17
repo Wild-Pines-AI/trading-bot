@@ -1503,6 +1503,21 @@
                     const cutoff = new Date();
                     cutoff.setDate(now.getDate() - days);
 
+                    // Add starting point
+                    const firstDay = dailyStats[0];
+                    if (firstDay && firstDay.startingBalance) {
+                        const startDate = new Date(firstDay.date);
+                        startDate.setDate(startDate.getDate() - 1);
+                        labels.push('Start');
+                        values.push(firstDay.startingBalance);
+                        historicalData.push({
+                            date: 'start',
+                            value: firstDay.startingBalance,
+                            pnl: 0,
+                            trades: 0
+                        });
+                    }
+
                     dailyStats.forEach(day => {
                         const dayDate = new Date(day.date);
                         if (dayDate >= cutoff) {
