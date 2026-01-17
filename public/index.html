@@ -1444,8 +1444,15 @@
                                 },
                                 afterLabel: function(context) {
                                     const dataPoint = historicalData[context.dataIndex];
-                                    if (dataPoint?.pnl !== undefined) {
-                                        return `Day P/L: ${dataPoint.pnl >= 0 ? '+' : ''}$${dataPoint.pnl.toFixed(2)}`;
+                                    if (dataPoint) {
+                                        let info = [];
+                                        if (dataPoint.pnl !== undefined) {
+                                            info.push(`Day P/L: ${dataPoint.pnl >= 0 ? '+' : ''}$${dataPoint.pnl.toFixed(2)}`);
+                                        }
+                                        if (dataPoint.trades) {
+                                            info.push(`Trades: ${dataPoint.trades} (${dataPoint.wins || 0}W / ${dataPoint.losses || 0}L)`);
+                                        }
+                                        return info.join('\n');
                                     }
                                     return '';
                                 }
@@ -1479,61 +1486,80 @@
             const days = parseInt(document.getElementById('historyFilter').value);
 
             try {
-                // Fetch equity curve and daily stats
-                const [equityCurve, dailyStats] = await Promise.all([
-                    fetch('/api/analytics/equity-curve').then(r => r.json()),
-                    fetch(`/api/analytics/daily?days=${days}`).then(r => r.json())
+                // Fetch daily stats and trade journal
+                const [dailyStatsRaw, trades] = await Promise.all([
+                    fetch('/api/analytics/daily?days=365').then(r => r.json()),
+                    fetch('/api/analytics/journal').then(r => r.json())
                 ]);
 
-                // Build historical data from daily stats or equity curve
+                // Build historical data
                 historicalData = [];
                 let labels = [];
                 let values = [];
 
-                if (dailyStats && dailyStats.length > 0) {
-                    // Use daily stats
-                    const filtered = dailyStats.slice(-days);
+                // Convert daily stats object to array
+                let dailyStats = [];
+                if (dailyStatsRaw && typeof dailyStatsRaw === 'object' && !Array.isArray(dailyStatsRaw)) {
+                    // It's an object with date keys
+                    dailyStats = Object.entries(dailyStatsRaw).map(([date, data]) => ({
+                        date,
+                        ...data
+                    })).sort((a, b) => new Date(a.date) - new Date(b.date));
+                } else if (Array.isArray(dailyStatsRaw)) {
+                    dailyStats = dailyStatsRaw;
+                }
+
+                // Filter by days
+                const now = new Date();
+                const cutoff = new Date(now);
+                cutoff.setDate(cutoff.getDate() - days);
+
+                const filtered = dailyStats.filter(d => new Date(d.date) >= cutoff);
+
+                if (filtered.length > 0) {
                     filtered.forEach(day => {
                         const date = new Date(day.date);
                         labels.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
-                        values.push(day.endBalance || day.startBalance || 100000);
+                        values.push(day.endingBalance || day.endBalance || day.startingBalance || 100000);
                         historicalData.push({
                             date: day.date,
-                            value: day.endBalance || day.startBalance,
-                            pnl: day.pnl || 0
+                            value: day.endingBalance || day.endBalance,
+                            pnl: day.totalPnL || day.pnl || 0,
+                            trades: day.trades || 0,
+                            wins: day.wins || 0,
+                            losses: day.losses || 0
                         });
                     });
-                } else if (equityCurve && equityCurve.length > 0) {
-                    // Use equity curve
-                    const filtered = equityCurve.slice(-days);
-                    filtered.forEach(point => {
-                        const date = new Date(point.timestamp || point.date);
-                        labels.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
-                        values.push(point.value || point.balance || 100000);
-                        historicalData.push({
-                            date: point.timestamp || point.date,
-                            value: point.value || point.balance
-                        });
-                    });
-                } else {
-                    // No data - use chart data from localStorage as fallback
-                    const stored = JSON.parse(localStorage.getItem('simpleChartData') || '[]');
-                    if (stored.length > 0) {
-                        // Group by day
-                        const byDay = {};
-                        stored.forEach(d => {
-                            const date = new Date(d.time).toDateString();
-                            if (!byDay[date] || d.time > byDay[date].time) {
-                                byDay[date] = d;
-                            }
-                        });
+                } else if (trades && trades.length > 0) {
+                    // Build from trade journal if no daily stats
+                    const byDay = {};
+                    let runningBalance = 100000;
 
-                        Object.entries(byDay).slice(-days).forEach(([date, d]) => {
-                            labels.push(new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
-                            values.push(d.value);
-                            historicalData.push({ date, value: d.value });
+                    trades.forEach(t => {
+                        const date = t.date || new Date(t.timestamp).toISOString().split('T')[0];
+                        if (!byDay[date]) {
+                            byDay[date] = { pnl: 0, trades: 0, balance: runningBalance };
+                        }
+                        byDay[date].pnl += t.pnl || 0;
+                        byDay[date].trades++;
+                        runningBalance += t.pnl || 0;
+                        byDay[date].balance = runningBalance;
+                    });
+
+                    const sortedDays = Object.entries(byDay)
+                        .sort((a, b) => new Date(a[0]) - new Date(b[0]))
+                        .filter(([date]) => new Date(date) >= cutoff);
+
+                    sortedDays.forEach(([date, data]) => {
+                        labels.push(new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+                        values.push(data.balance);
+                        historicalData.push({
+                            date,
+                            value: data.balance,
+                            pnl: data.pnl,
+                            trades: data.trades
                         });
-                    }
+                    });
                 }
 
                 // Update chart
@@ -1542,8 +1568,9 @@
                     historyChart.data.datasets[0].data = values;
 
                     // Color based on trend
-                    if (values.length >= 2) {
-                        const isUp = values[values.length - 1] >= values[0];
+                    if (values.length >= 1) {
+                        const startVal = values.length > 1 ? values[0] : 100000;
+                        const isUp = values[values.length - 1] >= startVal;
                         const color = isUp ? '#10b981' : '#ef4444';
                         historyChart.data.datasets[0].borderColor = color;
                         historyChart.data.datasets[0].pointBackgroundColor = color;
@@ -1557,7 +1584,7 @@
 
                 // Update metrics
                 if (values.length > 0) {
-                    const start = values[0];
+                    const start = values.length > 1 ? values[0] : 100000;
                     const end = values[values.length - 1];
                     const change = end - start;
                     const changePct = ((change / start) * 100).toFixed(2);
@@ -1566,6 +1593,11 @@
                     document.getElementById('historyEnd').textContent = '$' + end.toLocaleString('en-US', {minimumFractionDigits: 2});
                     document.getElementById('historyChange').textContent = `${change >= 0 ? '+' : ''}$${change.toFixed(2)} (${changePct}%)`;
                     document.getElementById('historyChange').style.color = change >= 0 ? '#10b981' : '#ef4444';
+                } else {
+                    document.getElementById('historyStart').textContent = '$100,000.00';
+                    document.getElementById('historyEnd').textContent = '--';
+                    document.getElementById('historyChange').textContent = 'No data yet';
+                    document.getElementById('historyChange').style.color = '#64748b';
                 }
 
             } catch (e) {
