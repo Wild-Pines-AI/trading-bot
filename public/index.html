@@ -175,6 +175,56 @@
             border-color: rgba(148, 163, 184, 0.3);
         }
 
+        /* Strategy Selector Dropdown */
+        .strategy-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(51, 65, 85, 0.5);
+            padding: 6px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .strategy-selector label {
+            font-size: 12px;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .strategy-selector select {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            color: #fff;
+            padding: 6px 30px 6px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M3 4.5L6 7.5L9 4.5'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            min-width: 180px;
+        }
+
+        .strategy-selector select:hover {
+            border-color: rgba(99, 102, 241, 0.5);
+        }
+
+        .strategy-selector select:focus {
+            border-color: rgba(99, 102, 241, 0.8);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+        .strategy-selector select option {
+            background: #1e293b;
+            color: #fff;
+            padding: 8px;
+        }
+
         /* Main Layout */
         .main-container {
             max-width: 1400px;
@@ -1546,6 +1596,12 @@
     <div class="header">
         <h1>Trading Bot</h1>
         <div class="header-controls">
+            <div class="strategy-selector">
+                <label for="dashboardStrategy">Viewing:</label>
+                <select id="dashboardStrategy" onchange="selectDashboardStrategy(this.value)">
+                    <option value="real">Real Account (Alpaca)</option>
+                </select>
+            </div>
             <span class="status-pill market-closed" id="marketStatus">Market Closed</span>
             <span class="status-pill bot-stopped" id="botStatus">Bot Stopped</span>
             <button class="btn btn-start" id="startBtn" onclick="startBot()">Start Bot</button>
@@ -1873,6 +1929,10 @@
     <script>
         const socket = io();
         let advancedVisible = false;
+        let selectedDashboardStrategy = 'real'; // 'real' for Alpaca account, or strategy ID
+        let allStrategiesData = null; // Store strategies data for dropdown
+        let realAccountData = null; // Store real account data
+        let realPositionsData = null; // Store real positions data
 
         // Socket events
         socket.on('dashboard', (data) => updateDashboard(data));
@@ -1883,10 +1943,21 @@
         });
 
         function updateDashboard(data) {
-            // Account info
+            // Store real account data
             if (data.account) {
-                document.getElementById('portfolioValue').textContent = formatMoney(data.account.portfolioValue);
-                document.getElementById('buyingPower').textContent = formatMoney(data.account.buyingPower);
+                realAccountData = data.account;
+            }
+
+            // Store real positions data
+            if (data.positions !== undefined) {
+                realPositionsData = data.positions;
+            }
+
+            // Store strategies data and update dropdown
+            if (data.strategies) {
+                allStrategiesData = data.strategies;
+                updateStrategyDropdown(data.strategies);
+                updateStrategiesDisplay(data.strategies);
             }
 
             // Market status
@@ -1895,9 +1966,6 @@
                 el.textContent = data.market.isOpen ? 'Market Open' : 'Market Closed';
                 el.className = `status-pill ${data.market.isOpen ? 'market-open' : 'market-closed'}`;
             }
-
-            // Positions
-            updatePositions(data.positions);
 
             // Config display
             if (data.config) {
@@ -1910,15 +1978,134 @@
             // Bot status
             updateBotStatus(data.isRunning);
 
-            // Record for chart
-            if (data.account?.portfolioValue) {
-                recordValue(data.account.portfolioValue);
+            // Update display based on selected strategy
+            updateDashboardDisplay(data);
+        }
+
+        function updateDashboardDisplay(data) {
+            if (selectedDashboardStrategy === 'real') {
+                // Show real Alpaca account data
+                if (realAccountData) {
+                    document.getElementById('portfolioValue').textContent = formatMoney(realAccountData.portfolioValue);
+                    document.getElementById('buyingPower').textContent = formatMoney(realAccountData.buyingPower);
+                    // Record for chart
+                    recordValue(realAccountData.portfolioValue);
+                }
+                // Show real positions (use stored data if not provided)
+                const positions = data.positions !== undefined ? data.positions : realPositionsData;
+                updatePositions(positions);
+                // Update the Today's P/L card label
+                document.querySelector('.big-numbers .big-card:nth-child(2) .big-card-label').textContent = "Today's Profit/Loss";
+                document.querySelector('.big-numbers .big-card:nth-child(2) .big-card-subtitle').textContent = "How much you made or lost today";
+            } else {
+                // Show selected virtual strategy data
+                const strategy = allStrategiesData?.strategies?.find(s => s.id === selectedDashboardStrategy);
+                if (strategy) {
+                    // Portfolio = current balance
+                    document.getElementById('portfolioValue').textContent = formatMoney(strategy.currentBalance);
+                    // Buying power = remaining balance (current balance - positions value)
+                    const positionsValue = strategy.positions.reduce((sum, p) => sum + (p.entryPrice * p.qty * 100), 0);
+                    document.getElementById('buyingPower').textContent = formatMoney(strategy.currentBalance - positionsValue);
+                    // Today's P/L = total P/L for this strategy
+                    const plEl = document.getElementById('todayPL');
+                    const pnl = strategy.totalPnL;
+                    plEl.textContent = `${pnl >= 0 ? '+' : ''}${formatMoney(pnl)}`;
+                    plEl.className = `big-card-value ${pnl > 0 ? 'positive' : pnl < 0 ? 'negative' : ''}`;
+                    // Update label to show it's strategy P/L
+                    document.querySelector('.big-numbers .big-card:nth-child(2) .big-card-label').textContent = "Strategy Profit/Loss";
+                    document.querySelector('.big-numbers .big-card:nth-child(2) .big-card-subtitle').textContent = `${strategy.name} - ${strategy.stats.totalTrades} trades`;
+                    // Record for chart
+                    recordValue(strategy.currentBalance);
+                    // Show virtual positions
+                    updateVirtualPositions(strategy.positions);
+                }
+            }
+        }
+
+        function updateVirtualPositions(positions) {
+            const container = document.getElementById('positionsContainer');
+            const countEl = document.getElementById('positionCount');
+
+            if (!positions || positions.length === 0) {
+                container.innerHTML = `
+                    <div class="no-positions">
+                        <div class="no-positions-icon">📭</div>
+                        <div>No virtual positions</div>
+                        <div style="font-size: 13px; margin-top: 5px;">This strategy will open positions during market hours</div>
+                    </div>
+                `;
+                countEl.textContent = '0 virtual';
+                return;
             }
 
-            // Update strategies if available
-            if (data.strategies) {
-                updateStrategiesDisplay(data.strategies);
+            countEl.textContent = `${positions.length} virtual`;
+
+            container.innerHTML = positions.map(p => {
+                return `
+                    <div class="position-card">
+                        <div class="position-header">
+                            <span class="position-symbol">${p.symbol}</span>
+                            <span class="position-type" style="background: linear-gradient(135deg, #8b5cf6, #6366f1);">VIRTUAL</span>
+                        </div>
+                        <div class="position-details">
+                            <div class="position-detail">
+                                <div class="position-detail-label">Quantity</div>
+                                <div class="position-detail-value">${p.qty}</div>
+                            </div>
+                            <div class="position-detail">
+                                <div class="position-detail-label">Entry Price</div>
+                                <div class="position-detail-value">$${p.entryPrice.toFixed(2)}</div>
+                            </div>
+                            <div class="position-detail">
+                                <div class="position-detail-label">Type</div>
+                                <div class="position-detail-value">${p.type.toUpperCase()}</div>
+                            </div>
+                        </div>
+                        <div style="padding: 10px; background: rgba(139, 92, 246, 0.1); border-radius: 8px; margin-top: 10px; font-size: 12px; color: #a78bfa;">
+                            Virtual position - opened at ${new Date(p.entryTime).toLocaleTimeString()}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStrategyDropdown(strategiesData) {
+            const select = document.getElementById('dashboardStrategy');
+            const currentValue = select.value;
+
+            // Keep the real account option
+            let options = '<option value="real">Real Account (Alpaca)</option>';
+
+            // Add strategy options
+            if (strategiesData?.strategies) {
+                strategiesData.strategies.forEach(s => {
+                    const pnlStr = s.totalPnL >= 0 ? `+$${s.totalPnL.toFixed(0)}` : `-$${Math.abs(s.totalPnL).toFixed(0)}`;
+                    options += `<option value="${s.id}">${s.name} (${pnlStr})</option>`;
+                });
             }
+
+            select.innerHTML = options;
+            // Restore selected value if still valid
+            if ([...select.options].some(o => o.value === currentValue)) {
+                select.value = currentValue;
+            }
+        }
+
+        function selectDashboardStrategy(strategyId) {
+            selectedDashboardStrategy = strategyId;
+            // Store preference
+            localStorage.setItem('selectedDashboardStrategy', strategyId);
+            // Re-render with current data
+            if (allStrategiesData || realAccountData) {
+                updateDashboardDisplay({ positions: null });
+            }
+        }
+
+        // Restore selected strategy from localStorage on page load
+        const savedStrategy = localStorage.getItem('selectedDashboardStrategy');
+        if (savedStrategy) {
+            selectedDashboardStrategy = savedStrategy;
+            document.getElementById('dashboardStrategy').value = savedStrategy;
         }
 
         function updatePositions(positions) {

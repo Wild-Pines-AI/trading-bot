@@ -6,7 +6,7 @@
       "description": "Low risk - smaller targets, tight stops",
       "createdAt": "2026-01-17T09:35:47.903Z",
       "startingBalance": 500,
-      "currentBalance": 515,
+      "currentBalance": 500,
       "settings": {
         "symbols": ["SPY"],
         "takeProfitPercent": 0.15,
@@ -17,19 +17,7 @@
         "tradeWindows": {"firstHour": true, "midDay": true, "lastHour": true}
       },
       "isActive": true,
-      "stats": {
-        "totalTrades": 5,
-        "wins": 3,
-        "losses": 2,
-        "totalPnL": 15,
-        "bestTrade": 15,
-        "worstTrade": -18,
-        "winStreak": 2,
-        "loseStreak": 1,
-        "currentStreak": 1,
-        "maxDrawdown": 3.6,
-        "peakBalance": 515
-      },
+      "stats": {"totalTrades": 0, "wins": 0, "losses": 0, "totalPnL": 0, "bestTrade": 0, "worstTrade": 0, "winStreak": 0, "loseStreak": 0, "currentStreak": 0, "maxDrawdown": 0, "peakBalance": 500},
       "positions": [],
       "trades": []
     },
@@ -39,7 +27,7 @@
       "description": "Medium risk - standard settings",
       "createdAt": "2026-01-17T09:35:47.905Z",
       "startingBalance": 500,
-      "currentBalance": 548,
+      "currentBalance": 500,
       "settings": {
         "symbols": ["SPY", "QQQ"],
         "takeProfitPercent": 0.25,
@@ -50,19 +38,7 @@
         "tradeWindows": {"firstHour": true, "midDay": true, "lastHour": true}
       },
       "isActive": true,
-      "stats": {
-        "totalTrades": 4,
-        "wins": 3,
-        "losses": 1,
-        "totalPnL": 48,
-        "bestTrade": 28,
-        "worstTrade": -22,
-        "winStreak": 3,
-        "loseStreak": 1,
-        "currentStreak": 2,
-        "maxDrawdown": 4.4,
-        "peakBalance": 548
-      },
+      "stats": {"totalTrades": 0, "wins": 0, "losses": 0, "totalPnL": 0, "bestTrade": 0, "worstTrade": 0, "winStreak": 0, "loseStreak": 0, "currentStreak": 0, "maxDrawdown": 0, "peakBalance": 500},
       "positions": [],
       "trades": []
     },
@@ -72,7 +48,7 @@
       "description": "High risk - bigger targets, wider stops",
       "createdAt": "2026-01-17T09:35:47.905Z",
       "startingBalance": 500,
-      "currentBalance": 565,
+      "currentBalance": 500,
       "settings": {
         "symbols": ["SPY", "QQQ"],
         "takeProfitPercent": 0.4,
@@ -83,19 +59,7 @@
         "tradeWindows": {"firstHour": true, "midDay": true, "lastHour": true}
       },
       "isActive": true,
-      "stats": {
-        "totalTrades": 3,
-        "wins": 2,
-        "losses": 1,
-        "totalPnL": 65,
-        "bestTrade": 58,
-        "worstTrade": -48,
-        "winStreak": 2,
-        "loseStreak": 1,
-        "currentStreak": 1,
-        "maxDrawdown": 9.0,
-        "peakBalance": 565
-      },
+      "stats": {"totalTrades": 0, "wins": 0, "losses": 0, "totalPnL": 0, "bestTrade": 0, "worstTrade": 0, "winStreak": 0, "loseStreak": 0, "currentStreak": 0, "maxDrawdown": 0, "peakBalance": 500},
       "positions": [],
       "trades": []
     },
@@ -105,7 +69,7 @@
       "description": "Bullish bias - only buys calls",
       "createdAt": "2026-01-17T09:35:47.905Z",
       "startingBalance": 500,
-      "currentBalance": 532,
+      "currentBalance": 500,
       "settings": {
         "symbols": ["SPY"],
         "takeProfitPercent": 0.25,
@@ -116,19 +80,7 @@
         "tradeWindows": {"firstHour": true, "midDay": true, "lastHour": true}
       },
       "isActive": true,
-      "stats": {
-        "totalTrades": 3,
-        "wins": 2,
-        "losses": 1,
-        "totalPnL": 32,
-        "bestTrade": 25,
-        "worstTrade": -12,
-        "winStreak": 2,
-        "loseStreak": 1,
-        "currentStreak": 1,
-        "maxDrawdown": 2.4,
-        "peakBalance": 532
-      },
+      "stats": {"totalTrades": 0, "wins": 0, "losses": 0, "totalPnL": 0, "bestTrade": 0, "worstTrade": 0, "winStreak": 0, "loseStreak": 0, "currentStreak": 0, "maxDrawdown": 0, "peakBalance": 500},
       "positions": [],
       "trades": []
     },
@@ -138,7 +90,7 @@
       "description": "Bearish bias - only buys puts",
       "createdAt": "2026-01-17T09:35:47.906Z",
       "startingBalance": 500,
-      "currentBalance": 472,
+      "currentBalance": 500,
       "settings": {
         "symbols": ["SPY"],
         "takeProfitPercent": 0.25,
@@ -149,19 +101,7 @@
         "tradeWindows": {"firstHour": true, "midDay": true, "lastHour": true}
       },
       "isActive": true,
-      "stats": {
-        "totalTrades": 4,
-        "wins": 1,
-        "losses": 3,
-        "totalPnL": -28,
-        "bestTrade": 18,
-        "worstTrade": -22,
-        "winStreak": 1,
-        "loseStreak": 2,
-        "currentStreak": -2,
-        "maxDrawdown": 5.6,
-        "peakBalance": 518
-      },
+      "stats": {"totalTrades": 0, "wins": 0, "losses": 0, "totalPnL": 0, "bestTrade": 0, "worstTrade": 0, "winStreak": 0, "loseStreak": 0, "currentStreak": 0, "maxDrawdown": 0, "peakBalance": 500},
       "positions": [],
       "trades": []
     },
@@ -171,7 +111,7 @@
       "description": "Quick trades - tight TP/SL for fast exits",
       "createdAt": "2026-01-17T09:35:47.906Z",
       "startingBalance": 500,
-      "currentBalance": 538,
+      "currentBalance": 500,
       "settings": {
         "symbols": ["SPY"],
         "takeProfitPercent": 0.1,
@@ -182,27 +122,9 @@
         "tradeWindows": {"firstHour": true, "midDay": true, "lastHour": true}
       },
       "isActive": true,
-      "stats": {
-        "totalTrades": 8,
-        "wins": 6,
-        "losses": 2,
-        "totalPnL": 38,
-        "bestTrade": 15,
-        "worstTrade": -20,
-        "winStreak": 4,
-        "loseStreak": 1,
-        "currentStreak": 3,
-        "maxDrawdown": 4.0,
-        "peakBalance": 538
-      },
+      "stats": {"totalTrades": 0, "wins": 0, "losses": 0, "totalPnL": 0, "bestTrade": 0, "worstTrade": 0, "winStreak": 0, "loseStreak": 0, "currentStreak": 0, "maxDrawdown": 0, "peakBalance": 500},
       "positions": [],
-      "trades": [
-        {"id": "t1", "symbol": "SPY260117C00600000", "pnl": 12, "pnlPercent": 10, "exitTime": "2026-01-17T09:45:00Z", "reason": "Take Profit"},
-        {"id": "t2", "symbol": "SPY260117P00599000", "pnl": -20, "pnlPercent": -15, "exitTime": "2026-01-17T10:02:00Z", "reason": "Stop Loss"},
-        {"id": "t3", "symbol": "SPY260117C00601000", "pnl": 14, "pnlPercent": 10, "exitTime": "2026-01-17T10:18:00Z", "reason": "Take Profit"},
-        {"id": "t4", "symbol": "SPY260117C00600500", "pnl": 10, "pnlPercent": 8, "exitTime": "2026-01-17T10:35:00Z", "reason": "Take Profit"},
-        {"id": "t5", "symbol": "SPY260117P00598000", "pnl": 15, "pnlPercent": 10, "exitTime": "2026-01-17T11:00:00Z", "reason": "Take Profit"}
-      ]
+      "trades": []
     },
     "momentum": {
       "id": "momentum",
@@ -210,7 +132,7 @@
       "description": "Larger positions - ride the trend",
       "createdAt": "2026-01-17T09:35:47.906Z",
       "startingBalance": 500,
-      "currentBalance": 592,
+      "currentBalance": 500,
       "settings": {
         "symbols": ["SPY", "QQQ"],
         "takeProfitPercent": 0.35,
@@ -221,25 +143,9 @@
         "tradeWindows": {"firstHour": true, "midDay": true, "lastHour": true}
       },
       "isActive": true,
-      "stats": {
-        "totalTrades": 3,
-        "wins": 2,
-        "losses": 1,
-        "totalPnL": 92,
-        "bestTrade": 72,
-        "worstTrade": -55,
-        "winStreak": 2,
-        "loseStreak": 1,
-        "currentStreak": 1,
-        "maxDrawdown": 11.0,
-        "peakBalance": 592
-      },
+      "stats": {"totalTrades": 0, "wins": 0, "losses": 0, "totalPnL": 0, "bestTrade": 0, "worstTrade": 0, "winStreak": 0, "loseStreak": 0, "currentStreak": 0, "maxDrawdown": 0, "peakBalance": 500},
       "positions": [],
-      "trades": [
-        {"id": "t1", "symbol": "SPY260117C00599000", "pnl": 72, "pnlPercent": 35, "exitTime": "2026-01-17T10:45:00Z", "reason": "Take Profit"},
-        {"id": "t2", "symbol": "QQQ260117P00505000", "pnl": -55, "pnlPercent": -42, "exitTime": "2026-01-17T12:30:00Z", "reason": "Stop Loss"},
-        {"id": "t3", "symbol": "SPY260117C00602000", "pnl": 75, "pnlPercent": 35, "exitTime": "2026-01-17T14:15:00Z", "reason": "Take Profit"}
-      ]
+      "trades": []
     },
     "tech_focus": {
       "id": "tech_focus",
@@ -247,7 +153,7 @@
       "description": "QQQ only - tech sector exposure",
       "createdAt": "2026-01-17T09:35:47.906Z",
       "startingBalance": 500,
-      "currentBalance": 525,
+      "currentBalance": 500,
       "settings": {
         "symbols": ["QQQ"],
         "takeProfitPercent": 0.3,
@@ -258,25 +164,9 @@
         "tradeWindows": {"firstHour": true, "midDay": true, "lastHour": true}
       },
       "isActive": true,
-      "stats": {
-        "totalTrades": 3,
-        "wins": 2,
-        "losses": 1,
-        "totalPnL": 25,
-        "bestTrade": 30,
-        "worstTrade": -28,
-        "winStreak": 1,
-        "loseStreak": 1,
-        "currentStreak": 1,
-        "maxDrawdown": 5.6,
-        "peakBalance": 530
-      },
+      "stats": {"totalTrades": 0, "wins": 0, "losses": 0, "totalPnL": 0, "bestTrade": 0, "worstTrade": 0, "winStreak": 0, "loseStreak": 0, "currentStreak": 0, "maxDrawdown": 0, "peakBalance": 500},
       "positions": [],
-      "trades": [
-        {"id": "t1", "symbol": "QQQ260117C00510000", "pnl": 30, "pnlPercent": 28, "exitTime": "2026-01-17T10:20:00Z", "reason": "Take Profit"},
-        {"id": "t2", "symbol": "QQQ260117P00508000", "pnl": -28, "pnlPercent": -38, "exitTime": "2026-01-17T11:45:00Z", "reason": "Stop Loss"},
-        {"id": "t3", "symbol": "QQQ260117C00512000", "pnl": 23, "pnlPercent": 22, "exitTime": "2026-01-17T13:30:00Z", "reason": "Take Profit"}
-      ]
+      "trades": []
     }
   }
 }
