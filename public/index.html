@@ -1246,22 +1246,32 @@
                         label: 'Account Value',
                         data: chartData.map(d => d.value),
                         borderColor: '#10b981',
-                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                        borderWidth: 2,
+                        backgroundColor: function(context) {
+                            const chart = context.chart;
+                            const {ctx, chartArea} = chart;
+                            if (!chartArea) return 'rgba(16, 185, 129, 0.1)';
+                            const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                            gradient.addColorStop(0, 'rgba(16, 185, 129, 0.4)');
+                            gradient.addColorStop(1, 'rgba(16, 185, 129, 0)');
+                            return gradient;
+                        },
+                        borderWidth: 3,
                         fill: true,
                         tension: 0.4,
-                        pointRadius: 4,
-                        pointBackgroundColor: '#10b981',
-                        pointBorderColor: '#10b981',
-                        pointHoverRadius: 8,
+                        pointRadius: 0,
+                        pointHoverRadius: 6,
                         pointHoverBackgroundColor: '#fff',
                         pointHoverBorderColor: '#10b981',
-                        pointHoverBorderWidth: 3
+                        pointHoverBorderWidth: 2
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    animation: {
+                        duration: 750,
+                        easing: 'easeOutQuart'
+                    },
                     interaction: {
                         mode: 'index',
                         intersect: false
@@ -1270,12 +1280,13 @@
                         legend: { display: false },
                         tooltip: {
                             enabled: true,
-                            backgroundColor: '#1e293b',
+                            backgroundColor: 'rgba(30, 41, 59, 0.95)',
                             titleColor: '#fff',
                             bodyColor: '#94a3b8',
                             borderColor: '#334155',
                             borderWidth: 1,
                             padding: 12,
+                            cornerRadius: 8,
                             displayColors: false,
                             titleFont: { size: 14, weight: 'bold' },
                             bodyFont: { size: 13 },
@@ -1301,15 +1312,21 @@
                     scales: {
                         x: {
                             display: true,
-                            grid: { color: 'rgba(255,255,255,0.03)' },
-                            ticks: { color: '#64748b', maxTicksLimit: 6 }
+                            grid: { display: false },
+                            ticks: { color: '#64748b', maxTicksLimit: 6, font: { size: 11 } }
                         },
                         y: {
-                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            grid: { color: 'rgba(255,255,255,0.04)', drawBorder: false },
                             ticks: {
                                 color: '#64748b',
+                                font: { size: 11 },
                                 callback: v => '$' + v.toLocaleString()
                             }
+                        }
+                    },
+                    elements: {
+                        line: {
+                            capBezierPoints: true
                         }
                     },
                     onHover: (event, chartElement) => {
@@ -1403,23 +1420,36 @@
                     datasets: [{
                         label: 'Account Value',
                         data: [],
-                        borderColor: '#06b6d4',
-                        backgroundColor: 'rgba(6, 182, 212, 0.1)',
-                        borderWidth: 2,
+                        borderColor: '#ef4444',
+                        backgroundColor: function(context) {
+                            const chart = context.chart;
+                            const {ctx, chartArea} = chart;
+                            if (!chartArea) return 'rgba(239, 68, 68, 0.1)';
+                            const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                            gradient.addColorStop(0, 'rgba(239, 68, 68, 0.3)');
+                            gradient.addColorStop(1, 'rgba(239, 68, 68, 0)');
+                            return gradient;
+                        },
+                        borderWidth: 3,
                         fill: true,
                         tension: 0.4,
-                        pointRadius: 5,
-                        pointBackgroundColor: '#06b6d4',
-                        pointBorderColor: '#06b6d4',
+                        pointRadius: 4,
+                        pointBackgroundColor: '#ef4444',
+                        pointBorderColor: '#0f172a',
+                        pointBorderWidth: 2,
                         pointHoverRadius: 8,
                         pointHoverBackgroundColor: '#fff',
-                        pointHoverBorderColor: '#06b6d4',
+                        pointHoverBorderColor: '#ef4444',
                         pointHoverBorderWidth: 3
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    },
                     interaction: {
                         mode: 'index',
                         intersect: false
@@ -1428,13 +1458,16 @@
                         legend: { display: false },
                         tooltip: {
                             enabled: true,
-                            backgroundColor: '#1e293b',
+                            backgroundColor: 'rgba(30, 41, 59, 0.95)',
                             titleColor: '#fff',
                             bodyColor: '#94a3b8',
                             borderColor: '#334155',
                             borderWidth: 1,
                             padding: 12,
+                            cornerRadius: 8,
                             displayColors: false,
+                            titleFont: { size: 14, weight: 'bold' },
+                            bodyFont: { size: 13 },
                             callbacks: {
                                 title: function(items) {
                                     return items[0].label;
@@ -1462,13 +1495,14 @@
                     scales: {
                         x: {
                             display: true,
-                            grid: { color: 'rgba(255,255,255,0.03)' },
-                            ticks: { color: '#64748b', maxTicksLimit: 7 }
+                            grid: { display: false },
+                            ticks: { color: '#64748b', maxTicksLimit: 7, font: { size: 11 } }
                         },
                         y: {
-                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            grid: { color: 'rgba(255,255,255,0.04)', drawBorder: false },
                             ticks: {
                                 color: '#64748b',
+                                font: { size: 11 },
                                 callback: v => '$' + v.toLocaleString()
                             }
                         }
@@ -1546,11 +1580,20 @@
                     // Color based on P/L
                     const totalPnl = historicalData.reduce((sum, d) => sum + (d.pnl || 0), 0);
                     const color = totalPnl >= 0 ? '#10b981' : '#ef4444';
+                    const rgbaTop = totalPnl >= 0 ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)';
+
                     historyChart.data.datasets[0].borderColor = color;
                     historyChart.data.datasets[0].pointBackgroundColor = color;
-                    historyChart.data.datasets[0].pointBorderColor = color;
                     historyChart.data.datasets[0].pointHoverBorderColor = color;
-                    historyChart.data.datasets[0].backgroundColor = totalPnl >= 0 ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)';
+                    historyChart.data.datasets[0].backgroundColor = function(context) {
+                        const chart = context.chart;
+                        const {ctx, chartArea} = chart;
+                        if (!chartArea) return rgbaTop;
+                        const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                        gradient.addColorStop(0, rgbaTop);
+                        gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                        return gradient;
+                    };
 
                     historyChart.update();
 
