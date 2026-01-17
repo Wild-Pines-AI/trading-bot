@@ -807,9 +807,15 @@
                 <!-- Simple Chart -->
                 <div class="panel">
                     <div class="panel-header">
-                        <span>Account History</span>
+                        <span>Account Value Over Time</span>
+                        <span id="chartMetrics" style="font-size: 12px; color: #64748b;">--</span>
                     </div>
                     <div class="panel-content">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 12px; color: #94a3b8;">
+                            <span>High: <span id="chartHigh" style="color: #10b981;">--</span></span>
+                            <span>Low: <span id="chartLow" style="color: #ef4444;">--</span></span>
+                            <span>Current: <span id="chartCurrent" style="color: #fff;">--</span></span>
+                        </div>
                         <div class="chart-container">
                             <canvas id="simpleChart"></canvas>
                         </div>
@@ -822,10 +828,24 @@
                         <span>Trade History</span>
                         <span id="tradeHistoryCount">0 trades</span>
                     </div>
-                    <div class="panel-content" id="tradeHistoryContainer" style="max-height: 400px; overflow-y: auto;">
+                    <div class="panel-content">
+                        <!-- Date Filter -->
+                        <div style="display: flex; gap: 10px; margin-bottom: 15px; align-items: center;">
+                            <select id="dateFilter" onchange="filterTrades()" style="flex: 1; padding: 10px; background: #334155; border: none; border-radius: 8px; color: #fff; font-size: 14px; cursor: pointer;">
+                                <option value="all">All Time</option>
+                                <option value="today">Today</option>
+                                <option value="7days">Last 7 Days</option>
+                                <option value="30days">Last 30 Days</option>
+                            </select>
+                            <div style="font-size: 12px; color: #64748b;">
+                                P/L: <span id="filteredPnl" style="font-weight: 600; color: #fff;">$0</span>
+                            </div>
+                        </div>
+                    <div id="tradeHistoryContainer" style="max-height: 350px; overflow-y: auto;">
                         <div class="no-positions">
                             <div>No trades recorded yet</div>
                         </div>
+                    </div>
                     </div>
                 </div>
             </div>
@@ -1199,21 +1219,67 @@
                 data: {
                     labels: chartData.map(d => new Date(d.time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})),
                     datasets: [{
+                        label: 'Account Value',
                         data: chartData.map(d => d.value),
                         borderColor: '#10b981',
                         backgroundColor: 'rgba(16, 185, 129, 0.1)',
                         borderWidth: 2,
                         fill: true,
                         tension: 0.4,
-                        pointRadius: 0
+                        pointRadius: 4,
+                        pointBackgroundColor: '#10b981',
+                        pointBorderColor: '#10b981',
+                        pointHoverRadius: 8,
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#10b981',
+                        pointHoverBorderWidth: 3
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            enabled: true,
+                            backgroundColor: '#1e293b',
+                            titleColor: '#fff',
+                            bodyColor: '#94a3b8',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            padding: 12,
+                            displayColors: false,
+                            titleFont: { size: 14, weight: 'bold' },
+                            bodyFont: { size: 13 },
+                            callbacks: {
+                                title: function(items) {
+                                    return items[0].label;
+                                },
+                                label: function(context) {
+                                    return 'Account Value: $' + context.raw.toLocaleString('en-US', {minimumFractionDigits: 2});
+                                },
+                                afterLabel: function(context) {
+                                    if (context.dataIndex > 0) {
+                                        const prev = context.dataset.data[context.dataIndex - 1];
+                                        const change = context.raw - prev;
+                                        const pct = ((change / prev) * 100).toFixed(2);
+                                        return `Change: ${change >= 0 ? '+' : ''}$${change.toFixed(2)} (${pct}%)`;
+                                    }
+                                    return '';
+                                }
+                            }
+                        }
+                    },
                     scales: {
-                        x: { display: false },
+                        x: {
+                            display: true,
+                            grid: { color: 'rgba(255,255,255,0.03)' },
+                            ticks: { color: '#64748b', maxTicksLimit: 6 }
+                        },
                         y: {
                             grid: { color: 'rgba(255,255,255,0.05)' },
                             ticks: {
@@ -1221,9 +1287,14 @@
                                 callback: v => '$' + v.toLocaleString()
                             }
                         }
+                    },
+                    onHover: (event, chartElement) => {
+                        event.native.target.style.cursor = chartElement.length ? 'crosshair' : 'default';
                     }
                 }
             });
+
+            updateChartMetrics();
         }
 
         function recordValue(value) {
@@ -1235,7 +1306,26 @@
                 chart.data.labels = chartData.map(d => new Date(d.time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}));
                 chart.data.datasets[0].data = chartData.map(d => d.value);
                 chart.update('none');
+                updateChartMetrics();
             }
+        }
+
+        function updateChartMetrics() {
+            if (chartData.length === 0) return;
+
+            const values = chartData.map(d => d.value);
+            const high = Math.max(...values);
+            const low = Math.min(...values);
+            const current = values[values.length - 1];
+            const first = values[0];
+            const change = current - first;
+            const changePct = ((change / first) * 100).toFixed(2);
+
+            document.getElementById('chartHigh').textContent = '$' + high.toLocaleString('en-US', {minimumFractionDigits: 2});
+            document.getElementById('chartLow').textContent = '$' + low.toLocaleString('en-US', {minimumFractionDigits: 2});
+            document.getElementById('chartCurrent').textContent = '$' + current.toLocaleString('en-US', {minimumFractionDigits: 2});
+            document.getElementById('chartMetrics').textContent = `${change >= 0 ? '+' : ''}$${change.toFixed(2)} (${changePct}%)`;
+            document.getElementById('chartMetrics').style.color = change >= 0 ? '#10b981' : '#ef4444';
         }
 
         // Utility
@@ -1275,26 +1365,66 @@
         }).catch(() => {});
 
         // Trade History
+        let allTrades = [];
+
         async function fetchTradeHistory() {
             try {
-                const trades = await fetch('/api/analytics/journal').then(r => r.json());
-                renderTradeHistory(trades);
+                allTrades = await fetch('/api/analytics/journal').then(r => r.json());
+                filterTrades();
             } catch (e) {
                 console.error('Error fetching trade history:', e);
             }
         }
 
+        function filterTrades() {
+            const filter = document.getElementById('dateFilter').value;
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+            let filtered = allTrades;
+
+            if (filter === 'today') {
+                filtered = allTrades.filter(t => {
+                    const tradeDate = new Date(t.date || t.timestamp);
+                    return tradeDate >= today;
+                });
+            } else if (filter === '7days') {
+                const weekAgo = new Date(today);
+                weekAgo.setDate(weekAgo.getDate() - 7);
+                filtered = allTrades.filter(t => {
+                    const tradeDate = new Date(t.date || t.timestamp);
+                    return tradeDate >= weekAgo;
+                });
+            } else if (filter === '30days') {
+                const monthAgo = new Date(today);
+                monthAgo.setDate(monthAgo.getDate() - 30);
+                filtered = allTrades.filter(t => {
+                    const tradeDate = new Date(t.date || t.timestamp);
+                    return tradeDate >= monthAgo;
+                });
+            }
+
+            renderTradeHistory(filtered);
+        }
+
         function renderTradeHistory(trades) {
             const container = document.getElementById('tradeHistoryContainer');
             const countEl = document.getElementById('tradeHistoryCount');
+            const pnlEl = document.getElementById('filteredPnl');
 
             if (!trades || trades.length === 0) {
                 container.innerHTML = '<div class="no-positions"><div>No trades recorded yet</div></div>';
                 countEl.textContent = '0 trades';
+                pnlEl.textContent = '$0.00';
+                pnlEl.style.color = '#fff';
                 return;
             }
 
+            // Calculate total P/L for filtered trades
+            const totalPnl = trades.reduce((sum, t) => sum + (t.pnl || 0), 0);
             countEl.textContent = `${trades.length} trades`;
+            pnlEl.textContent = `${totalPnl >= 0 ? '+' : ''}$${totalPnl.toFixed(2)}`;
+            pnlEl.style.color = totalPnl >= 0 ? '#10b981' : '#ef4444';
 
             // Group by date
             const byDate = {};
@@ -1313,7 +1443,7 @@
                 const dayPnl = dateTrades.reduce((sum, t) => sum + (t.pnl || 0), 0);
                 const displayDate = new Date(date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 
-                html += `<div class="trade-date-header">${displayDate} &mdash; ${dayPnl >= 0 ? '+' : ''}$${dayPnl.toFixed(2)}</div>`;
+                html += `<div class="trade-date-header">${displayDate} &mdash; <span style="color: ${dayPnl >= 0 ? '#10b981' : '#ef4444'}">${dayPnl >= 0 ? '+' : ''}$${dayPnl.toFixed(2)}</span></div>`;
 
                 // Sort trades by time descending within each day
                 dateTrades.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
