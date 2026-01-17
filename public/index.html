@@ -345,6 +345,91 @@
             margin-bottom: 15px;
         }
 
+        /* Trade History */
+        .trade-history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: #334155;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .trade-history-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .trade-info {
+            flex: 1;
+        }
+
+        .trade-symbol {
+            font-weight: 600;
+            font-size: 14px;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .trade-date {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .trade-details {
+            text-align: center;
+            padding: 0 15px;
+        }
+
+        .trade-reason {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .trade-reason.profit {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .trade-reason.loss {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .trade-pnl {
+            text-align: right;
+            min-width: 80px;
+        }
+
+        .trade-pnl-value {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .trade-pnl-value.positive {
+            color: #10b981;
+        }
+
+        .trade-pnl-value.negative {
+            color: #ef4444;
+        }
+
+        .trade-pnl-percent {
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .trade-date-header {
+            font-size: 12px;
+            color: #94a3b8;
+            padding: 10px 0 5px 0;
+            border-bottom: 1px solid #334155;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
         /* Activity Feed */
         .activity-item {
             padding: 15px 0;
@@ -727,6 +812,19 @@
                     <div class="panel-content">
                         <div class="chart-container">
                             <canvas id="simpleChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trade History -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <span>Trade History</span>
+                        <span id="tradeHistoryCount">0 trades</span>
+                    </div>
+                    <div class="panel-content" id="tradeHistoryContainer" style="max-height: 400px; overflow-y: auto;">
+                        <div class="no-positions">
+                            <div>No trades recorded yet</div>
                         </div>
                     </div>
                 </div>
@@ -1175,6 +1273,96 @@
                 document.getElementById('winRateSimple').textContent = `${parseFloat(data.allTime.summary.winRate).toFixed(0)}%`;
             }
         }).catch(() => {});
+
+        // Trade History
+        async function fetchTradeHistory() {
+            try {
+                const trades = await fetch('/api/analytics/journal').then(r => r.json());
+                renderTradeHistory(trades);
+            } catch (e) {
+                console.error('Error fetching trade history:', e);
+            }
+        }
+
+        function renderTradeHistory(trades) {
+            const container = document.getElementById('tradeHistoryContainer');
+            const countEl = document.getElementById('tradeHistoryCount');
+
+            if (!trades || trades.length === 0) {
+                container.innerHTML = '<div class="no-positions"><div>No trades recorded yet</div></div>';
+                countEl.textContent = '0 trades';
+                return;
+            }
+
+            countEl.textContent = `${trades.length} trades`;
+
+            // Group by date
+            const byDate = {};
+            trades.forEach(t => {
+                const date = t.date || new Date(t.timestamp).toLocaleDateString();
+                if (!byDate[date]) byDate[date] = [];
+                byDate[date].push(t);
+            });
+
+            // Sort dates descending (newest first)
+            const sortedDates = Object.keys(byDate).sort((a, b) => new Date(b) - new Date(a));
+
+            let html = '';
+            sortedDates.forEach(date => {
+                const dateTrades = byDate[date];
+                const dayPnl = dateTrades.reduce((sum, t) => sum + (t.pnl || 0), 0);
+                const displayDate = new Date(date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+
+                html += `<div class="trade-date-header">${displayDate} &mdash; ${dayPnl >= 0 ? '+' : ''}$${dayPnl.toFixed(2)}</div>`;
+
+                // Sort trades by time descending within each day
+                dateTrades.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+                dateTrades.forEach(t => {
+                    const isProfit = t.pnl >= 0;
+                    const time = new Date(t.exitTime || t.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    const reasonShort = t.reason?.includes('Take Profit') ? 'TP' : t.reason?.includes('Stop Loss') ? 'SL' : 'Manual';
+
+                    html += `
+                        <div class="trade-history-item">
+                            <div class="trade-info">
+                                <div class="trade-symbol">${formatSymbol(t.symbol)}</div>
+                                <div class="trade-date">${time} &bull; ${t.quantity} contract${t.quantity > 1 ? 's' : ''}</div>
+                            </div>
+                            <div class="trade-details">
+                                <span class="trade-reason ${isProfit ? 'profit' : 'loss'}">${reasonShort}</span>
+                            </div>
+                            <div class="trade-pnl">
+                                <div class="trade-pnl-value ${isProfit ? 'positive' : 'negative'}">
+                                    ${isProfit ? '+' : ''}$${t.pnl?.toFixed(2) || '0.00'}
+                                </div>
+                                <div class="trade-pnl-percent">${t.plPercent?.toFixed(1) || 0}%</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+
+            container.innerHTML = html;
+        }
+
+        function formatSymbol(symbol) {
+            // Convert SPY260116C00693000 to SPY $693 Call
+            const match = symbol?.match(/([A-Z]+)(\d{6})([CP])(\d{8})/);
+            if (match) {
+                const underlying = match[1];
+                const strike = parseInt(match[4]) / 1000;
+                const type = match[3] === 'C' ? 'Call' : 'Put';
+                return `${underlying} $${strike} ${type}`;
+            }
+            return symbol || 'Unknown';
+        }
+
+        // Load trade history on page load
+        fetchTradeHistory();
+
+        // Refresh trade history every 60 seconds
+        setInterval(fetchTradeHistory, 60000);
     </script>
 </body>
 </html>
