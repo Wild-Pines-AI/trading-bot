@@ -5,122 +5,129 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Trading Bot</title>
     <script src="/socket.io/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #111;
+            background: #0a0a0a;
             color: #fff;
             min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
         }
 
         /* Header */
         .header {
+            background: #111;
+            padding: 15px 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 15px 0;
-            border-bottom: 1px solid #333;
-            margin-bottom: 30px;
+            border-bottom: 1px solid #222;
         }
 
-        .header h1 {
-            font-size: 20px;
-            font-weight: 600;
-        }
+        .header h1 { font-size: 18px; font-weight: 600; }
 
-        .status-badges {
+        .header-right {
             display: flex;
-            gap: 10px;
+            align-items: center;
+            gap: 15px;
         }
 
         .badge {
-            padding: 6px 12px;
+            padding: 6px 14px;
             border-radius: 20px;
             font-size: 12px;
             font-weight: 600;
         }
 
         .badge.green { background: #10b981; color: #000; }
-        .badge.red { background: #ef4444; }
         .badge.yellow { background: #f59e0b; color: #000; }
-        .badge.gray { background: #333; color: #888; }
+        .badge.gray { background: #333; color: #666; }
 
-        /* Today's Summary - THE BIG THING */
-        .today-summary {
-            background: #1a1a1a;
-            border-radius: 16px;
-            padding: 30px;
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .today-label {
-            font-size: 14px;
-            color: #888;
-            margin-bottom: 10px;
-        }
-
-        .today-pnl {
-            font-size: 64px;
-            font-weight: 700;
-            margin-bottom: 10px;
-        }
-
-        .today-pnl.positive { color: #10b981; }
-        .today-pnl.negative { color: #ef4444; }
-        .today-pnl.zero { color: #888; }
-
-        .today-stats {
-            display: flex;
-            justify-content: center;
-            gap: 40px;
-            margin-top: 20px;
-            padding-top: 20px;
-            border-top: 1px solid #333;
-        }
-
-        .today-stat {
-            text-align: center;
-        }
-
-        .today-stat-value {
-            font-size: 24px;
+        .btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
             font-weight: 600;
+            cursor: pointer;
         }
 
-        .today-stat-label {
-            font-size: 12px;
-            color: #888;
-            margin-top: 4px;
+        .btn.green { background: #10b981; color: #000; }
+        .btn.red { background: #ef4444; color: #fff; }
+        .btn:hover { opacity: 0.85; }
+
+        /* Main Layout */
+        .main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 25px;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 25px;
         }
 
-        /* Current Position */
-        .current-position {
-            background: #1a1a1a;
+        @media (max-width: 900px) {
+            .main { grid-template-columns: 1fr; }
+        }
+
+        /* Cards */
+        .card {
+            background: #141414;
             border-radius: 12px;
             padding: 20px;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
         }
 
-        .section-title {
-            font-size: 14px;
-            color: #888;
-            margin-bottom: 15px;
+        .card-title {
+            font-size: 12px;
+            color: #666;
             text-transform: uppercase;
             letter-spacing: 1px;
+            margin-bottom: 15px;
         }
 
-        .position-card {
-            background: #222;
-            border-radius: 8px;
+        /* Summary Stats */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: #1a1a1a;
+            border-radius: 10px;
+            padding: 18px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-value.positive { color: #10b981; }
+        .stat-value.negative { color: #ef4444; }
+
+        .stat-label {
+            font-size: 11px;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        /* Chart */
+        .chart-container {
+            height: 200px;
+            margin-top: 10px;
+        }
+
+        /* Position */
+        .position-box {
+            background: #1a1a1a;
+            border-radius: 10px;
             padding: 20px;
         }
 
@@ -133,11 +140,11 @@
 
         .position-symbol {
             font-size: 18px;
-            font-weight: 600;
+            font-weight: 700;
         }
 
         .position-pnl {
-            font-size: 20px;
+            font-size: 22px;
             font-weight: 700;
         }
 
@@ -146,258 +153,270 @@
 
         .position-details {
             display: flex;
-            gap: 30px;
-            font-size: 14px;
+            gap: 25px;
+            font-size: 13px;
             color: #888;
         }
 
-        .position-detail span {
-            color: #fff;
-        }
+        .position-details span { color: #fff; }
 
         .no-position {
             text-align: center;
+            color: #444;
             padding: 30px;
-            color: #666;
         }
 
-        /* Today's Trades - MOST IMPORTANT */
-        .trades-section {
-            background: #1a1a1a;
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 30px;
+        .btn-sell {
+            margin-top: 15px;
+            width: 100%;
+            padding: 12px;
+            background: #ef4444;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
         }
 
-        .trade-item {
+        /* Trade History */
+        .trade-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 15px;
-            background: #222;
-            border-radius: 8px;
-            margin-bottom: 10px;
+            padding: 12px 0;
+            border-bottom: 1px solid #222;
         }
 
-        .trade-item:last-child {
-            margin-bottom: 0;
-        }
+        .trade-row:last-child { border-bottom: none; }
 
-        .trade-info {
-            flex: 1;
-        }
+        .trade-symbol { font-weight: 600; font-size: 14px; }
+        .trade-time { font-size: 11px; color: #666; }
 
-        .trade-symbol {
-            font-weight: 600;
-            margin-bottom: 4px;
-        }
-
-        .trade-time {
-            font-size: 12px;
-            color: #888;
-        }
-
-        .trade-action {
-            text-align: center;
-            padding: 0 20px;
-        }
-
-        .trade-type {
-            font-size: 11px;
-            padding: 4px 8px;
+        .trade-tag {
+            font-size: 10px;
+            padding: 3px 8px;
             border-radius: 4px;
             font-weight: 600;
         }
 
-        .trade-type.buy { background: #10b98133; color: #10b981; }
-        .trade-type.sell { background: #ef444433; color: #ef4444; }
-
-        .trade-result {
-            text-align: right;
-            min-width: 100px;
-        }
+        .trade-tag.tp { background: #10b98133; color: #10b981; }
+        .trade-tag.sl { background: #ef444433; color: #ef4444; }
 
         .trade-pnl {
-            font-size: 18px;
             font-weight: 700;
+            font-size: 15px;
         }
 
         .trade-pnl.positive { color: #10b981; }
         .trade-pnl.negative { color: #ef4444; }
-        .trade-pnl.pending { color: #888; }
 
-        .trade-percent {
-            font-size: 12px;
-            color: #888;
+        /* Activity Feed */
+        .activity-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #222;
+            font-size: 13px;
         }
 
-        .no-trades {
-            text-align: center;
-            padding: 40px;
-            color: #666;
+        .activity-item:last-child { border-bottom: none; }
+
+        .activity-time {
+            font-size: 10px;
+            color: #555;
+            margin-bottom: 3px;
         }
 
-        /* Controls */
-        .controls {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 30px;
-        }
+        .activity-msg { color: #aaa; }
+        .activity-msg.buy { color: #10b981; }
+        .activity-msg.sell { color: #ef4444; }
 
-        .btn {
-            flex: 1;
-            padding: 15px;
-            border: none;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: opacity 0.2s;
-        }
-
-        .btn:hover { opacity: 0.8; }
-        .btn.green { background: #10b981; color: #000; }
-        .btn.red { background: #ef4444; }
-        .btn.gray { background: #333; color: #fff; }
-
-        /* Settings Display */
-        .settings {
-            background: #1a1a1a;
-            border-radius: 12px;
-            padding: 20px;
-        }
-
+        /* Settings */
         .setting-row {
             display: flex;
             justify-content: space-between;
-            padding: 10px 0;
-            border-bottom: 1px solid #333;
+            padding: 8px 0;
+            font-size: 13px;
         }
 
-        .setting-row:last-child {
-            border-bottom: none;
+        .setting-label { color: #666; }
+        .setting-value { font-weight: 600; }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
         }
 
-        .setting-label {
+        .quick-actions .btn {
+            flex: 1;
+            padding: 12px;
+        }
+
+        .btn.outline {
+            background: transparent;
+            border: 1px solid #333;
             color: #888;
         }
 
-        .setting-value {
-            font-weight: 600;
-        }
-
-        /* Footer info */
-        .footer-info {
-            text-align: center;
-            padding: 20px;
-            color: #444;
-            font-size: 12px;
+        .btn.outline:hover {
+            border-color: #555;
+            color: #fff;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <!-- Header -->
-        <div class="header">
-            <h1>0DTE Options Bot</h1>
-            <div class="status-badges">
-                <span class="badge gray" id="marketBadge">Market Closed</span>
-                <span class="badge gray" id="botBadge">Bot Off</span>
-            </div>
+    <!-- Header -->
+    <div class="header">
+        <h1>0DTE Options Bot</h1>
+        <div class="header-right">
+            <span class="badge gray" id="marketBadge">Market Closed</span>
+            <span class="badge gray" id="botBadge">Bot Off</span>
+            <button class="btn green" id="startBtn" onclick="startBot()">Start</button>
+            <button class="btn red" id="stopBtn" onclick="stopBot()" style="display:none;">Stop</button>
         </div>
+    </div>
 
-        <!-- TODAY'S P/L - The only number that matters -->
-        <div class="today-summary">
-            <div class="today-label">Today's Profit / Loss</div>
-            <div class="today-pnl zero" id="todayPnl">$0.00</div>
-            <div class="today-stats">
-                <div class="today-stat">
-                    <div class="today-stat-value" id="tradesCount">0</div>
-                    <div class="today-stat-label">Trades</div>
+    <div class="main">
+        <!-- Left Column -->
+        <div class="left-col">
+            <!-- Summary Stats -->
+            <div class="summary-grid">
+                <div class="stat-box">
+                    <div class="stat-value" id="todayPnl">$0</div>
+                    <div class="stat-label">Today P/L</div>
                 </div>
-                <div class="today-stat">
-                    <div class="today-stat-value" id="winsCount">0</div>
-                    <div class="today-stat-label">Wins</div>
+                <div class="stat-box">
+                    <div class="stat-value" id="tradesCount">0</div>
+                    <div class="stat-label">Trades</div>
                 </div>
-                <div class="today-stat">
-                    <div class="today-stat-value" id="lossesCount">0</div>
-                    <div class="today-stat-label">Losses</div>
+                <div class="stat-box">
+                    <div class="stat-value" id="winRate">-</div>
+                    <div class="stat-label">Win Rate</div>
                 </div>
-                <div class="today-stat">
-                    <div class="today-stat-value" id="winRate">-</div>
-                    <div class="today-stat-label">Win Rate</div>
+                <div class="stat-box">
+                    <div class="stat-value" id="totalPnl">$0</div>
+                    <div class="stat-label">All Time</div>
+                </div>
+            </div>
+
+            <!-- P/L Chart -->
+            <div class="card">
+                <div class="card-title">P/L Over Time</div>
+                <div class="chart-container">
+                    <canvas id="pnlChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Current Position -->
+            <div class="card">
+                <div class="card-title">Current Position</div>
+                <div id="positionContainer">
+                    <div class="no-position">No open position</div>
+                </div>
+            </div>
+
+            <!-- Trade History -->
+            <div class="card">
+                <div class="card-title">Today's Trades</div>
+                <div id="tradesContainer">
+                    <div class="no-position">No trades yet</div>
                 </div>
             </div>
         </div>
 
-        <!-- Current Position (if any) -->
-        <div class="current-position">
-            <div class="section-title">Current Position</div>
-            <div id="positionContainer">
-                <div class="no-position">No open position - waiting for signal</div>
+        <!-- Right Column -->
+        <div class="right-col">
+            <!-- Activity Feed -->
+            <div class="card">
+                <div class="card-title">Activity</div>
+                <div id="activityFeed" style="max-height: 300px; overflow-y: auto;">
+                    <div class="activity-item">
+                        <div class="activity-time">Now</div>
+                        <div class="activity-msg">Dashboard loaded</div>
+                    </div>
+                </div>
             </div>
-        </div>
 
-        <!-- Controls -->
-        <div class="controls">
-            <button class="btn green" id="startBtn" onclick="startBot()">Start Bot</button>
-            <button class="btn red" id="stopBtn" onclick="stopBot()" style="display:none;">Stop Bot</button>
-            <button class="btn gray" onclick="sellAll()">Sell All</button>
-        </div>
+            <!-- Bot Settings -->
+            <div class="card">
+                <div class="card-title">Settings</div>
+                <div class="setting-row">
+                    <span class="setting-label">Trade Size</span>
+                    <span class="setting-value" id="tradeSize">$500</span>
+                </div>
+                <div class="setting-row">
+                    <span class="setting-label">Take Profit</span>
+                    <span class="setting-value" id="takeProfit">+20%</span>
+                </div>
+                <div class="setting-row">
+                    <span class="setting-label">Stop Loss</span>
+                    <span class="setting-value" id="stopLoss">-50%</span>
+                </div>
+                <div class="setting-row">
+                    <span class="setting-label">Symbols</span>
+                    <span class="setting-value" id="watchlist">SPY, QQQ</span>
+                </div>
+                <div class="setting-row">
+                    <span class="setting-label">VIX Level</span>
+                    <span class="setting-value" id="vixLevel">-</span>
+                </div>
+            </div>
 
-        <!-- Today's Trades -->
-        <div class="trades-section">
-            <div class="section-title">Today's Trades</div>
-            <div id="tradesContainer">
-                <div class="no-trades">No trades yet today</div>
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-title">Quick Actions</div>
+                <div class="quick-actions">
+                    <button class="btn outline" onclick="sellAll()">Sell All</button>
+                    <button class="btn outline" onclick="refreshData()">Refresh</button>
+                </div>
             </div>
-        </div>
-
-        <!-- Settings -->
-        <div class="settings">
-            <div class="section-title">Bot Settings</div>
-            <div class="setting-row">
-                <span class="setting-label">Trade Size</span>
-                <span class="setting-value" id="tradeSize">$500</span>
-            </div>
-            <div class="setting-row">
-                <span class="setting-label">Take Profit</span>
-                <span class="setting-value" id="takeProfit">+20%</span>
-            </div>
-            <div class="setting-row">
-                <span class="setting-label">Stop Loss</span>
-                <span class="setting-value" id="stopLoss">-50%</span>
-            </div>
-            <div class="setting-row">
-                <span class="setting-label">Watching</span>
-                <span class="setting-value" id="watchlist">SPY, QQQ</span>
-            </div>
-        </div>
-
-        <div class="footer-info">
-            Paper trading mode - no real money
         </div>
     </div>
 
     <script>
         const socket = io();
+        let pnlChart = null;
+        let pnlData = [];
+        let todaysTrades = [];
 
-        // Track today's trades locally
-        let todaysTrades = JSON.parse(localStorage.getItem('todaysTrades') || '[]');
-
-        // Clear trades from previous days
-        const today = new Date().toDateString();
-        const storedDate = localStorage.getItem('tradesDate');
-        if (storedDate !== today) {
-            todaysTrades = [];
-            localStorage.setItem('todaysTrades', '[]');
-            localStorage.setItem('tradesDate', today);
+        // Initialize chart
+        function initChart() {
+            const ctx = document.getElementById('pnlChart').getContext('2d');
+            pnlChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { display: false },
+                        y: {
+                            grid: { color: '#222' },
+                            ticks: {
+                                color: '#666',
+                                callback: v => '$' + v
+                            }
+                        }
+                    }
+                }
+            });
         }
 
         // Socket events
         socket.on('dashboard', updateDashboard);
         socket.on('alert', handleAlert);
-        socket.on('trade', handleTrade);
         socket.on('status', (s) => updateBotStatus(s.isRunning));
 
         function updateDashboard(data) {
@@ -422,7 +441,7 @@
                 document.getElementById('watchlist').textContent = data.config.watchlist?.join(', ') || 'SPY, QQQ';
             }
 
-            // Current position
+            // Position
             updatePosition(data.positions);
         }
 
@@ -430,15 +449,15 @@
             const container = document.getElementById('positionContainer');
 
             if (!positions || positions.length === 0) {
-                container.innerHTML = '<div class="no-position">No open position - waiting for signal</div>';
+                container.innerHTML = '<div class="no-position">No open position</div>';
                 return;
             }
 
-            const p = positions[0]; // Show first position
+            const p = positions[0];
             const isProfit = p.pl >= 0;
 
             container.innerHTML = `
-                <div class="position-card">
+                <div class="position-box">
                     <div class="position-header">
                         <span class="position-symbol">${formatSymbol(p.symbol)}</span>
                         <span class="position-pnl ${isProfit ? 'positive' : 'negative'}">
@@ -446,141 +465,136 @@
                         </span>
                     </div>
                     <div class="position-details">
-                        <div class="position-detail">Qty: <span>${p.qty}</span></div>
-                        <div class="position-detail">Entry: <span>$${p.avgPrice.toFixed(2)}</span></div>
-                        <div class="position-detail">Now: <span>$${p.currentPrice.toFixed(2)}</span></div>
+                        <div>Qty: <span>${p.qty}</span></div>
+                        <div>Entry: <span>$${p.avgPrice.toFixed(2)}</span></div>
+                        <div>Now: <span>$${p.currentPrice.toFixed(2)}</span></div>
                     </div>
+                    <button class="btn-sell" onclick="sellPosition('${p.symbol}')">Sell Now</button>
                 </div>
             `;
         }
 
         function handleAlert(alert) {
-            // Check for trade alerts
-            if (alert.message.includes('OPTION BUY') || alert.message.includes('OPTION SOLD')) {
-                // Parse the trade from the alert
-                const isBuy = alert.message.includes('OPTION BUY');
-                const isSell = alert.message.includes('OPTION SOLD');
+            addActivity(alert.message);
 
-                if (isBuy) {
-                    // Extract info: "Bought 2 contract(s) of SPY260116C00693000\n@ $0.38 per contract\nTotal: $76.00"
-                    const match = alert.message.match(/Bought (\d+) contract.*?of (\S+)[\s\S]*?\$([0-9.]+) per contract[\s\S]*?Total: \$([0-9.]+)/);
-                    if (match) {
-                        const trade = {
-                            id: Date.now(),
-                            time: new Date().toLocaleTimeString(),
-                            symbol: match[2],
-                            qty: parseInt(match[1]),
-                            entryPrice: parseFloat(match[3]),
-                            cost: parseFloat(match[4]),
-                            status: 'open'
-                        };
-                        todaysTrades.push(trade);
-                        saveTrades();
-                    }
-                } else if (isSell) {
-                    // Extract info from sell alert
-                    const symbolMatch = alert.message.match(/of (\S+)/);
-                    const priceMatch = alert.message.match(/@ \$([0-9.]+)/);
-                    const plMatch = alert.message.match(/P\/L: ([+-]?\$?[0-9.-]+)/);
+            // Track trades
+            if (alert.message.includes('OPTION BUY')) {
+                const match = alert.message.match(/Bought (\d+) contract.*?of (\S+)[\s\S]*?\$([0-9.]+) per contract/);
+                if (match) {
+                    todaysTrades.push({
+                        id: Date.now(),
+                        time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+                        symbol: match[2],
+                        qty: parseInt(match[1]),
+                        entry: parseFloat(match[3]),
+                        status: 'open'
+                    });
+                    renderTrades();
+                }
+            }
 
-                    if (symbolMatch) {
-                        // Find the open trade for this symbol and close it
-                        const openTrade = todaysTrades.find(t => t.status === 'open' && t.symbol === symbolMatch[1]);
-                        if (openTrade) {
-                            openTrade.status = 'closed';
-                            openTrade.exitPrice = priceMatch ? parseFloat(priceMatch[1]) : 0;
-                            openTrade.pnl = plMatch ? parseFloat(plMatch[1].replace('$', '').replace('+', '')) : 0;
-                            openTrade.exitTime = new Date().toLocaleTimeString();
-                            openTrade.isWin = openTrade.pnl > 0;
+            if (alert.message.includes('OPTION SOLD')) {
+                const symbolMatch = alert.message.match(/of (\S+)/);
+                const plMatch = alert.message.match(/P\/L: ([+-]?\$?[0-9.-]+)/);
 
-                            // Determine exit type
-                            if (alert.message.includes('Take Profit')) {
-                                openTrade.exitType = 'TP';
-                            } else if (alert.message.includes('Stop Loss')) {
-                                openTrade.exitType = 'SL';
-                            } else {
-                                openTrade.exitType = 'Manual';
-                            }
+                if (symbolMatch) {
+                    const trade = todaysTrades.find(t => t.status === 'open' && t.symbol === symbolMatch[1]);
+                    if (trade) {
+                        trade.status = 'closed';
+                        trade.pnl = plMatch ? parseFloat(plMatch[1].replace('$', '').replace('+', '')) : 0;
+                        trade.exitType = alert.message.includes('Take Profit') ? 'TP' :
+                                        alert.message.includes('Stop Loss') ? 'SL' : 'Manual';
+                        trade.exitTime = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
 
-                            saveTrades();
-                        }
+                        // Update chart
+                        const totalPnl = todaysTrades.filter(t => t.status === 'closed').reduce((s,t) => s + (t.pnl||0), 0);
+                        pnlData.push({ time: trade.exitTime, value: totalPnl });
+                        updateChart();
+                        renderTrades();
+                        updateSummary();
                     }
                 }
-
-                renderTrades();
             }
         }
 
-        function handleTrade(trade) {
-            // Also handle direct trade events
-            console.log('Trade event:', trade);
-        }
+        function addActivity(msg) {
+            const feed = document.getElementById('activityFeed');
+            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
 
-        function saveTrades() {
-            localStorage.setItem('todaysTrades', JSON.stringify(todaysTrades));
+            let msgClass = '';
+            if (msg.includes('BUY') || msg.includes('Bought')) msgClass = 'buy';
+            if (msg.includes('SOLD') || msg.includes('Stop Loss')) msgClass = 'sell';
+
+            const item = document.createElement('div');
+            item.className = 'activity-item';
+            item.innerHTML = `
+                <div class="activity-time">${time}</div>
+                <div class="activity-msg ${msgClass}">${msg.split('\n')[0]}</div>
+            `;
+            feed.insertBefore(item, feed.firstChild);
+
+            while (feed.children.length > 50) feed.removeChild(feed.lastChild);
         }
 
         function renderTrades() {
             const container = document.getElementById('tradesContainer');
+            const closed = todaysTrades.filter(t => t.status === 'closed');
 
-            // Filter to completed trades for display
-            const completedTrades = todaysTrades.filter(t => t.status === 'closed');
-
-            if (completedTrades.length === 0) {
-                container.innerHTML = '<div class="no-trades">No completed trades yet today</div>';
-                updateSummary();
+            if (closed.length === 0) {
+                container.innerHTML = '<div class="no-position">No trades yet</div>';
                 return;
             }
 
-            container.innerHTML = completedTrades.map(t => `
-                <div class="trade-item">
-                    <div class="trade-info">
+            container.innerHTML = closed.slice().reverse().map(t => `
+                <div class="trade-row">
+                    <div>
                         <div class="trade-symbol">${formatSymbol(t.symbol)}</div>
-                        <div class="trade-time">${t.time} → ${t.exitTime || ''}</div>
+                        <div class="trade-time">${t.time} → ${t.exitTime}</div>
                     </div>
-                    <div class="trade-action">
-                        <span class="trade-type ${t.exitType === 'TP' ? 'buy' : 'sell'}">${t.exitType}</span>
-                    </div>
-                    <div class="trade-result">
-                        <div class="trade-pnl ${t.pnl >= 0 ? 'positive' : 'negative'}">
-                            ${t.pnl >= 0 ? '+' : ''}$${t.pnl.toFixed(2)}
-                        </div>
-                    </div>
+                    <span class="trade-tag ${t.exitType.toLowerCase()}">${t.exitType}</span>
+                    <span class="trade-pnl ${t.pnl >= 0 ? 'positive' : 'negative'}">
+                        ${t.pnl >= 0 ? '+' : ''}$${t.pnl.toFixed(2)}
+                    </span>
                 </div>
             `).join('');
-
-            updateSummary();
         }
 
         function updateSummary() {
-            const completed = todaysTrades.filter(t => t.status === 'closed');
-            const wins = completed.filter(t => t.pnl > 0);
-            const losses = completed.filter(t => t.pnl <= 0);
-            const totalPnl = completed.reduce((sum, t) => sum + t.pnl, 0);
+            const closed = todaysTrades.filter(t => t.status === 'closed');
+            const wins = closed.filter(t => t.pnl > 0);
+            const totalPnl = closed.reduce((s, t) => s + (t.pnl || 0), 0);
 
-            // Update counts
-            document.getElementById('tradesCount').textContent = completed.length;
-            document.getElementById('winsCount').textContent = wins.length;
-            document.getElementById('lossesCount').textContent = losses.length;
+            document.getElementById('tradesCount').textContent = closed.length;
 
-            // Win rate
-            const winRate = completed.length > 0 ? (wins.length / completed.length * 100).toFixed(0) + '%' : '-';
+            const winRate = closed.length > 0 ? Math.round(wins.length / closed.length * 100) + '%' : '-';
             document.getElementById('winRate').textContent = winRate;
 
-            // Total P/L
             const pnlEl = document.getElementById('todayPnl');
-            pnlEl.textContent = (totalPnl >= 0 ? '+' : '') + '$' + totalPnl.toFixed(2);
-            pnlEl.className = 'today-pnl ' + (totalPnl > 0 ? 'positive' : totalPnl < 0 ? 'negative' : 'zero');
+            pnlEl.textContent = (totalPnl >= 0 ? '+' : '') + '$' + totalPnl.toFixed(0);
+            pnlEl.className = 'stat-value ' + (totalPnl > 0 ? 'positive' : totalPnl < 0 ? 'negative' : '');
+        }
+
+        function updateChart() {
+            if (!pnlChart || pnlData.length === 0) return;
+
+            pnlChart.data.labels = pnlData.map(d => d.time);
+            pnlChart.data.datasets[0].data = pnlData.map(d => d.value);
+
+            // Color based on last value
+            const lastVal = pnlData[pnlData.length - 1]?.value || 0;
+            const color = lastVal >= 0 ? '#10b981' : '#ef4444';
+            pnlChart.data.datasets[0].borderColor = color;
+            pnlChart.data.datasets[0].backgroundColor = lastVal >= 0 ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)';
+
+            pnlChart.update('none');
         }
 
         function formatSymbol(symbol) {
-            // Turn SPY260116C00693000 into "SPY $693 Call"
             const match = symbol.match(/([A-Z]+)(\d{6})([CP])(\d{8})/);
             if (match) {
-                const underlying = match[1];
                 const strike = parseInt(match[4]) / 1000;
                 const type = match[3] === 'C' ? 'Call' : 'Put';
-                return `${underlying} $${strike} ${type}`;
+                return `${match[1]} $${strike} ${type}`;
             }
             return symbol;
         }
@@ -594,30 +608,54 @@
                 badge.textContent = 'Bot Running';
                 badge.className = 'badge green';
                 startBtn.style.display = 'none';
-                stopBtn.style.display = 'block';
+                stopBtn.style.display = 'inline-block';
             } else {
                 badge.textContent = 'Bot Off';
                 badge.className = 'badge gray';
-                startBtn.style.display = 'block';
+                startBtn.style.display = 'inline-block';
                 stopBtn.style.display = 'none';
             }
         }
 
-        async function startBot() {
-            await fetch('/api/start', { method: 'POST' });
-        }
-
-        async function stopBot() {
-            await fetch('/api/stop', { method: 'POST' });
-        }
-
+        async function startBot() { await fetch('/api/start', { method: 'POST' }); }
+        async function stopBot() { await fetch('/api/stop', { method: 'POST' }); }
         async function sellAll() {
-            if (!confirm('Sell all positions now?')) return;
+            if (!confirm('Sell all positions?')) return;
             await fetch('/api/sell-all', { method: 'POST' });
         }
+        async function sellPosition(symbol) {
+            if (!confirm('Sell this position?')) return;
+            await fetch('/api/sell', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ symbol })
+            });
+        }
 
-        // Initial render
-        renderTrades();
+        async function refreshData() {
+            try {
+                // Fetch analytics
+                const analytics = await fetch('/api/analytics').then(r => r.json());
+                if (analytics.allTime?.summary) {
+                    const s = analytics.allTime.summary;
+                    document.getElementById('totalPnl').textContent = '$' + (s.totalPnL || 0).toFixed(0);
+                    document.getElementById('totalPnl').className = 'stat-value ' + ((s.totalPnL || 0) >= 0 ? 'positive' : 'negative');
+                }
+
+                // Fetch risk data for VIX
+                const risk = await fetch('/api/risk').then(r => r.json());
+                if (risk.vixLevel) {
+                    document.getElementById('vixLevel').textContent = risk.vixLevel.toFixed(1);
+                }
+            } catch (e) {
+                console.error('Refresh error:', e);
+            }
+        }
+
+        // Init
+        initChart();
+        refreshData();
+        setInterval(refreshData, 60000);
     </script>
 </body>
 </html>
