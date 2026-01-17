@@ -1435,6 +1435,13 @@
         let chart = null;
         let chartData = JSON.parse(localStorage.getItem('simpleChartData')) || [];
 
+        // Auto-clear old data if values are way off (e.g., restarted with new balance)
+        if (chartData.length > 0 && chartData[0].value > 10000) {
+            console.log('Clearing old chart data (detected balance reset)');
+            chartData = [];
+            localStorage.removeItem('simpleChartData');
+        }
+
         function initChart() {
             const ctx = document.getElementById('simpleChart').getContext('2d');
 
