@@ -1,135 +1,147 @@
-# AI-Driven 0DTE Options Trading Bot
+# 0DTE Options Scalping Bot
 
-An AI-powered trading bot for 0-day-to-expiration (0DTE) options on SPY and QQQ, built with Node.js and connected to Alpaca's paper trading API.
+An AI-powered trading bot for 0-day-to-expiration (0DTE) options on SPY and QQQ, featuring a multi-strategy arena and real-time dashboard.
 
-## Current Status
-
-**Phase**: Foundation & Testing
-**Mode**: Paper Trading
-**Account**: Alpaca ($100k virtual)
+![Dashboard](https://img.shields.io/badge/Dashboard-Live-green) ![Node.js](https://img.shields.io/badge/Node.js-18+-blue) ![License](https://img.shields.io/badge/License-MIT-yellow)
 
 ## Features
 
-### Implemented
-- Real-time options trading via Alpaca API
-- Momentum-based entry signals (1-minute bars)
-- ATM option selection with liquidity filters
-- Take profit (20%) / Stop loss (50%)
-- Position stacking prevention
-- Auto-start on market open
-- Real-time web dashboard
-- Email/desktop notifications
-
-### In Development
-- ML-based signal prediction
-- Claude AI market analysis
-- Backtesting framework
-- Advanced risk management
-- Performance analytics
+- **0DTE Options Trading** - Scalps same-day expiration options on SPY and QQQ
+- **Multi-Strategy Arena** - Run multiple virtual strategies with independent $500 bankrolls
+- **Real-time Dashboard** - Premium glassmorphism UI with live Socket.io updates
+- **AI Trading Assistant** - Chat with Claude AI about trades, strategies, and market analysis
+- **ML Signal Prediction** - Machine learning-based entry signals
+- **Risk Management** - Configurable take-profit (20%) and stop-loss (50%) levels
+- **Market Hours Detection** - Auto-starts when market opens, pauses when closed
+- **Performance Analytics** - Sharpe ratio, profit factor, max drawdown, win rate
 
 ## Quick Start
 
+### Prerequisites
+
+- Node.js 18+
+- Alpaca account (paper or live)
+- Anthropic API key (optional, for AI assistant)
+
+### Installation
+
 ```bash
-# Install dependencies
+git clone https://github.com/Wild-Pines-AI/trading-bot.git
+cd trading-bot
 npm install
-
-# Configure environment
-cp .env.example .env
-# Add your Alpaca API keys to .env
-
-# Start the bot
-node server.js
 ```
+
+### Configuration
+
+Create a `.env` file:
+
+```env
+ALPACA_API_KEY=your_alpaca_key
+ALPACA_SECRET_KEY=your_alpaca_secret
+ALPACA_BASE_URL=https://paper-api.alpaca.markets
+
+ANTHROPIC_API_KEY=your_claude_api_key
+
+VIRTUAL_STARTING_BALANCE=500
+```
+
+### Run
+
+```bash
+npm start
+```
+
+Open **http://localhost:3000** in your browser.
 
 ## Dashboard
 
-Access at: http://localhost:3000
+The dashboard provides:
 
-Features:
-- Portfolio value tracking
-- Position monitoring
-- Trade history
-- Performance chart
-- Manual trade buttons
+| Section | Description |
+|---------|-------------|
+| **Portfolio Overview** | Total value, daily P/L, buying power |
+| **Position Management** | View and manage open positions |
+| **Strategy Arena** | Create and monitor virtual trading strategies |
+| **AI Chat** | Ask questions, get trade explanations, adjust settings |
+| **Advanced Stats** | Sharpe ratio, profit factor, max drawdown |
 
-## Configuration
+## Multi-Strategy Arena
 
-Edit `server.js` CONFIG section:
+Create virtual strategies with independent bankrolls to test different approaches:
 
-```javascript
-let CONFIG = {
-    tradingMode: 'options',
-    optionsSymbols: ['SPY', 'QQQ'],
-    takeProfitPercent: 0.20,    // 20%
-    stopLossPercent: 0.50,      // 50%
-    maxContractsPerTrade: 2,
-    tradingAmount: 500,
-    maxTotalPositions: 3,
-    cycleIntervalMs: 60000,     // 1 minute
-};
-```
+- Each strategy starts with $500 virtual balance
+- Track P/L, win rate, and ROI independently
+- Compare strategy performance side-by-side
+- Switch dashboard view between real account and strategies
 
-## Project Structure
+## Architecture
 
 ```
 trading-bot/
-├── server.js                      # Main bot application
-├── package.json
-├── .env                           # API keys (not in git)
-├── README.md                      # This file
-├── DEVELOPMENT_TRACKER.md         # Progress tracking
-├── AI_TRADING_IMPLEMENTATION_PLAN.md  # Full implementation plan
-└── public/
-    └── index.html                 # Dashboard UI
+├── server.js              # Express server + Socket.io + trading logic
+├── lib/
+│   ├── alpaca.js          # Alpaca API wrapper
+│   ├── options.js         # Options chain analysis
+│   ├── ml-predictor.js    # ML signal generation
+│   ├── claude-analyst.js  # Claude AI integration
+│   ├── analytics.js       # Performance tracking
+│   ├── risk-manager.js    # Position sizing & limits
+│   └── strategy-manager.js # Multi-strategy arena
+├── public/
+│   └── index.html         # Dashboard UI
+└── data/
+    └── strategies.json    # Strategy persistence
 ```
 
-## Documentation
+## API Endpoints
 
-- **[Development Tracker](DEVELOPMENT_TRACKER.md)** - Progress checklist and status
-- **[Implementation Plan](AI_TRADING_IMPLEMENTATION_PLAN.md)** - Full technical roadmap
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/status` | GET | Bot status and config |
+| `/api/account` | GET | Alpaca account info |
+| `/api/positions` | GET | Current positions |
+| `/api/strategies` | GET | All strategies |
+| `/api/strategies` | POST | Create new strategy |
+| `/api/strategies/:id` | DELETE | Delete strategy |
+| `/api/strategies/:id/reset` | POST | Reset strategy balance |
+| `/api/chat` | POST | AI assistant chat |
 
-## Roadmap
+## Configuration
 
-1. **Data & Backtesting** - Historical data, backtesting engine
-2. **ML Integration** - Train prediction models
-3. **Risk Management** - Dynamic sizing, circuit breakers
-4. **Claude AI** - Sentiment analysis integration
-5. **Analytics** - Enhanced metrics and reporting
-6. **Advanced Strategies** - Multi-timeframe, ensemble models
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `tradingAmount` | 500 | Amount per trade |
+| `takeProfitPercent` | 0.20 | Take profit at 20% gain |
+| `stopLossPercent` | 0.50 | Stop loss at 50% loss |
+| `cycleIntervalMs` | 60000 | Trading cycle (1 minute) |
+| `optionsSymbols` | SPY, QQQ | Symbols to trade |
+| `maxTotalPositions` | 3 | Max concurrent positions |
 
 ## Safety Features
 
-- Paper trading only (no real money risk)
+- Paper trading mode by default
 - Position limits (max 3 positions)
 - Liquidity checks (min $0.05 bid)
 - ATM-only options (0.5% from current price)
-- Market hours only trading
-
-## Environment Variables
-
-```
-ALPACA_API_KEY=your_key
-ALPACA_SECRET_KEY=your_secret
-EMAIL_USER=your_email@gmail.com
-EMAIL_PASS=your_app_password
-```
+- Market hours enforcement
 
 ## Technologies
 
 - **Runtime**: Node.js
-- **Broker API**: Alpaca
-- **Frontend**: HTML/CSS/JavaScript
+- **Broker**: Alpaca API
+- **AI**: Claude (Anthropic)
 - **Real-time**: Socket.IO
-- **Charts**: Chart.js
+- **Frontend**: Vanilla JS with Chart.js
+- **Styling**: CSS Glassmorphism
 
-## Disclaimer
+## Risk Warning
 
-This is experimental software for educational purposes. Options trading involves significant risk. Past performance does not guarantee future results. Only trade with money you can afford to lose.
+⚠️ **This bot is for educational purposes.** Options trading involves significant risk of loss. Paper trade first and never risk money you can't afford to lose.
 
 ## License
 
-Private - Not for distribution
+MIT
 
 ---
 
-*Project started: January 2026*
+*Built with Claude AI assistance*
